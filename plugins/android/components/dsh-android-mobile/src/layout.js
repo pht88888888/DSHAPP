@@ -20,7 +20,7 @@ export function createMobileLayout() {
   const setupCaretFix = createCaretFix(mpIsMobile);
   const setupPlainKeyboardForCredentials = createCredentialKeyboard(mpIsMobile);
   const { mpPatchTrajectoryTiming } = createTrajectoryTiming(mpIsMobile, mpSessionsOf);
-  const { mpSyncMobileAttr, mpBuildShell, mpSyncDrawer, mpAnchorBurger, bindTitleRename, mpEnsureRefreshItem, mpOpenDrawer, mpCloseDrawer, disposeShell } = createMobileShell({
+  const { mpSyncMobileAttr, mpBuildShell, mpSyncDrawer, mpAnchorBurger, bindTitleRename, mpEnsureRefreshItem, mpEnsureGuideScroll, mpEnsureWorkspaceExpanded, mpBindSessionOverflow, mpOpenDrawer, mpCloseDrawer, disposeShell } = createMobileShell({
     mpIsMobile, mpDialogBack, mpInstallAliasBridge, mpTeardownAliasBridge, mpSessionsOf, showRenameDialog,
     layoutOf: () => mpCtx?.get("layout"), sidebarRightOf: () => mpCtx?.get("sidebarRight"),
     uiSessionOf: () => mpCtx?.get("uiSession"), slotsOf: () => mpCtx?.get("slots"), configFormsOf: () => mpCtx?.get("configForms"),
@@ -621,6 +621,9 @@ export function createMobileLayout() {
   		mpAnchorBurger(); // ⭐ 修复 47：兜底重挂（React 摘掉 header 子节点时专用 observer 若漏掉）
   		bindTitleRename();
   		mpEnsureRefreshItem();
+  		mpEnsureGuideScroll();
+  		mpEnsureWorkspaceExpanded();
+  		mpBindSessionOverflow();
   		mpPatchTrajectoryTiming();
   		document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(setupSettingsDialog);
   	}, 300);

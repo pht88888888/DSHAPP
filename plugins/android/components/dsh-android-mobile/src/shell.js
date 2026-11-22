@@ -271,6 +271,11 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   		if (mpOfficialDrawerOpen()) return;
   		const btn = mpOfficialToggle();
   		if (btn) btn.click();
+  		// 主 observer 只监听 childList/subtree/characterData，抽屉开合改的是
+  		// data-sidebar-collapsed 属性 → 不会触发它。这里在开抽屉后补两次检查，
+  		// 让「默认展开所有工作区」真正跑起来（0.5.2 历史会话“消失”的修复）。
+  		later(mpEnsureWorkspaceExpanded, 350);
+  		later(mpEnsureWorkspaceExpanded, 900);
   		// ⚠️ 点完官方 toggle 必须**立刻**把视觉状态切到打开，不能只等 mpSyncDrawer。
   		//   实测（0.2.2-rc.1 / CDY-TN90）：官方 React 回流慢于 60ms，
   		//   那一刻 mpOfficialDrawerOpen() 仍是 false → mpSyncDrawer 反手把
@@ -866,35 +871,170 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   		} catch (e) { /* 落盘失败不能阻断重载本身 */ }
   	}
 
+  	/**
+  	 * 找「当前打开的顶栏 ⋯ 菜单」的容器。
+  	 *
+  	 * rc.1：⋯ 是 session-log-export 自绘的内联 Menu，列表就在按钮父节点里。
+  	 * rc.5：⋯ 改成全站共享 ContextMenu，列表 createPortal 到 document.body，
+  	 *       按钮父节点里永远查不到 —— 这是 0.5.2「刷新/对话」一起消失的根因。
+  	 *       共享弹层是页面上唯一带 data-context-menu 且 role=menu 的节点。
+  	 */
+  	function mpOpenHeaderMenu() {
+  		const more = document.querySelector(
+  			'.wSkVaW_headerUtilities button[aria-label="更多操作"][aria-expanded="true"], ' +
+  			'.wSkVaW_headerUtilities [data-context-menu-trigger][aria-expanded="true"]'
+  		);
+  		if (!more) return null;
+  		// 旧内核：内联菜单
+  		let list = more.parentElement.querySelector('[role="menu"]');
+  		// rc.5：共享弹层（portal 到 body）
+  		if (!list) list = document.querySelector('[data-context-menu][role="menu"]');
+  		return list || null;
+  	}
+
+  	/**
+  	 * rc.5 的共享菜单用 CSS anchor positioning 贴住触发按钮；但 App 锁定的
+  	 * WebView 94 不支持 anchor()/position-area，官方样式退化成 bottom:12px +
+  	 * left:12px → 菜单跑到屏幕左下角，和右上角 ⋯ 完全脱节。
+  	 * 仅在浏览器不支持 anchor 定位时，用触发按钮的 rect 做一次 JS 兜底。
+  	 */
+  	function mpPositionHeaderMenu(list) {
+  		if (!mpIsMobile() || !list || !list.matches('[data-context-menu][role="menu"]')) return;
+  		try {
+  			if (window.CSS && CSS.supports && CSS.supports('top: anchor(bottom)')) return;
+  		} catch (e) { /* 老浏览器没有 CSS.supports → 继续兜底 */ }
+  		const trigger = document.querySelector('.wSkVaW_headerUtilities [data-context-menu-trigger][aria-expanded="true"]');
+  		if (!trigger) return;
+  		const lr = list.getBoundingClientRect();
+  		if (!lr.width || !lr.height) return;
+  		const tr = trigger.getBoundingClientRect();
+  		const pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+  		let left = tr.right - lr.width;
+  		left = Math.max(pad, Math.min(left, vw - lr.width - pad));
+  		let top = tr.bottom + 6;
+  		if (top + lr.height > vh - pad) top = Math.max(pad, tr.top - lr.height - 6);
+  		list.style.position = 'fixed';
+  		list.style.top = top + 'px';
+  		list.style.left = left + 'px';
+  		list.style.right = 'auto';
+  		list.style.bottom = 'auto';
+  		list.style.margin = '0';
+  	}
+
   	function mpEnsureRefreshItem() {
   		if (!mpIsMobile()) return; // 修复 40：仅移动端；桌面端完全走官方
-  		// ⚠️ 修复 28：只认顶栏 ⋯ 菜单。官方这套 Menu 是全站通用组件——
-  		//   顶栏 ⋯ 菜单是唯一 dense:true 的（列表带 _denseList_ 类）；
-  		//   会话行 ⋮、权限切换卡片等都是普通菜单（没有该类）。
-  		//   旧版带了个 `div[class*="_list_"]` 兜底 → 任何官方下拉菜单都会被
-  		//   误注入「刷新」（啾灵实测：点会话行 3 个点、权限切换卡片都弹出刷新）。
-  		const more = document.querySelector('.wSkVaW_headerUtilities button[aria-label="更多操作"][aria-expanded="true"]');
-  		const list = more && more.parentElement.querySelector('[role="menu"]');
+  		const list = mpOpenHeaderMenu();
   		if (!list) return;
   		// 只在菜单确实可见时注入
   		if (!list.offsetParent && list.getBoundingClientRect().height === 0) return;
+  		// rc.5 先渲染空 surface、官方条目发布后才显示；此时注入会被 :not(:has(menuitem)) 隐藏。
+  		if (!list.querySelector('button[role="menuitem"]')) return;
+  		// 官方条目在 surface 的 presentation 视口里；直接 append 到 surface 会被定位层吃掉。
+  		const viewport = list.querySelector(':scope > div[role="presentation"]') || list;
+  		mpPositionHeaderMenu(list);
   		// 修复 30 / 33：对话⇄轨迹切换入口并入 ⋯ 菜单（官方 tabs 行已在移动端隐藏）。
   		//   ⚠️ 必须放在「刷新项已存在就 return」之前：本函数会被 observer 反复调用，
   		//   一旦早退就会连带跳过视图切换项的标签刷新（切了视图菜单仍显示旧项）。
-  		mpInjectTraceItem(list);
-  		if (list.querySelector('[data-mp-item="refresh"]')) return;
+  		mpInjectTraceItem(viewport);
+  		if (viewport.querySelector('[data-mp-item="refresh"]')) return;
   		// 修复 30c：刷新图标（30 重构时漏传 SVG，只剩空壳 → 菜单里看不见图标）
-  		mpInjectMenuItem(list, "refresh", "刷新",
+  		mpInjectMenuItem(viewport, "refresh", "刷新",
   			'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
   			'<path d="M13.5 8a5.5 5.5 0 1 1-1.62-3.9M13.5 2.2v3.2h-3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
   			"</svg>",
   			() => { mpReloadUi(); });
   	}
 
+  	// ── 8a. 右侧栏 guide 卡片：把 tabBody 的裁剪改成外层滚动 ──
+  	// 官方 `.P3OORG_tabBody{height:100%;overflow:hidden}` 把 guide 的父级做成定高裁剪盒，
+  	// 而 guide 只有 min-height:100%、没有 overflow；卡片多时上下对称裁掉，唯一
+  	// overflow:auto 的 paneBody 的 scrollHeight 恒等于 clientHeight，手势完全滑不动。
+  	// 这里只给 guide 所在的 tabBody 打标记（不碰终端/浏览器等其他 tab），
+  	// CSS 里放开裁剪并让 guide flex:none，把滚动交还 paneBody。
+  	function mpEnsureGuideScroll() {
+  		if (!mpIsMobile()) return;
+  		const guide = document.querySelector('[data-sidebar-right-guide]');
+  		if (!guide) return;
+  		const tab = guide.closest('[data-sidebar-right-tab]');
+  		if (tab && !tab.classList.contains('mp-guide-tab-body')) tab.classList.add('mp-guide-tab-body');
+  	}
+
+  	// ── 8c. 移动端默认展开工作区分组 ──
+  	// 官方按工作区分组，默认只展开当前会话所在组；组头又不显示条数。升级后
+  	// WebView origin 从 3080 变随机端口时 localStorage 里的 groupExpansion 会清空，
+  	// 用户就会觉得「历史会话少了一部分」。移动端在抽屉本次进程生命周期首次打开时
+  	// 把所有折叠组展开一次，之后用户仍可手动折叠。
+  	let mpWorkspaceExpandedOnce = false;
+  	function mpEnsureWorkspaceExpanded() {
+  		if (!mpIsMobile() || mpWorkspaceExpandedOnce) return;
+  		if (!mpOfficialDrawerOpen()) return;
+  		const col = mpSidebarCol();
+  		if (!col) return;
+  		const rows = col.querySelectorAll('[data-row-key^="workspace:"]');
+  		if (!rows.length) return; // 会话列表还没渲染，等下一轮 observer
+  		const collapsed = [...rows].some((el) => el.getAttribute('aria-expanded') === 'false');
+  		if (!collapsed) { mpWorkspaceExpandedOnce = true; return; }
+  		mpWorkspaceExpandedOnce = true;
+  		let guard = 0;
+  		const step = () => {
+  			if (guard++ > 40) return;
+  			const next = col.querySelector('[data-row-key^="workspace:"][aria-expanded="false"]');
+  			if (!next) return;
+  			next.click();
+  			later(step, 120);
+  		};
+  		step();
+  	}
+
+  	// ── 8d. 移动端「展开其余 N 个会话」一次点开全部 ──
+  	// 官方每组只显示 5 条，点一次只加 5；手机上用户很难意识到还要连点。
+  	// 这里在用户点一次后继续点当前按钮，直到按钮消失（hiddenCount=0）。最多 40 次，
+  	// 覆盖 200 条会话；搜索态（aria-expanded=true）不接管。
+  	let mpDrawerOpenBound = false;
+  	function mpBindDrawerOpen() {
+  		if (!mpIsMobile() || mpDrawerOpenBound) return;
+  		mpDrawerOpenBound = true;
+  		// 官方汉堡是 React 自绘按钮（.IW6AQa_iconButton / aria-label=打开侧边栏），
+  		// 插件没有它的 click 回调；主 observer 又不监听属性变化。这里用捕获阶段
+  		// 旁路监听，开抽屉后补查工作区展开（0.5.2 历史会话“消失”的修复）。
+  		listen(document, 'click', (e) => {
+  			const t = e.target.closest && e.target.closest('.IW6AQa_iconButton[aria-label="打开侧边栏"], .hHd-Xa_toggle');
+  			if (!t) return;
+  			later(mpEnsureWorkspaceExpanded, 350);
+  			later(mpEnsureWorkspaceExpanded, 900);
+  		}, true);
+  	}
+
+  	let mpOverflowBound = false;
+  	let mpOverflowAuto = false;
+  	function mpBindSessionOverflow() {
+  		mpBindDrawerOpen();
+  		if (!mpIsMobile() || mpOverflowBound) return;
+  		mpOverflowBound = true;
+  		listen(document, 'click', (e) => {
+  			const btn = e.target.closest && e.target.closest('.bhn1Oq_sessionOverflowButton');
+  			if (!btn || mpOverflowAuto) return;
+  			later(() => {
+  				if (mpOverflowAuto) return;
+  				mpOverflowAuto = true;
+  				let guard = 0;
+  				const step = () => {
+  					if (guard++ > 40) { mpOverflowAuto = false; return; }
+  					const cur = document.querySelector('.bhn1Oq_sessionOverflowButton');
+  					if (!cur) { mpOverflowAuto = false; return; }
+  					if (cur.getAttribute('aria-expanded') === 'true') { mpOverflowAuto = false; return; }
+  					cur.click();
+  					later(step, 140);
+  				};
+  				later(step, 140);
+  			}, 60);
+  		});
+  	}
+
   	// 按「官方同款类名克隆」的方式往 ⋯ 菜单里插一项（观感/间距/hover 与官方一致）
-  	function mpInjectMenuItem(list, key, label, iconSvg, onClick) {
-  		if (list.querySelector('[data-mp-item="' + key + '"]')) return;
-  		const sample = list.querySelector('div[class*="_itemWrap_"]');
+  	function mpInjectMenuItem(container, key, label, iconSvg, onClick) {
+  		if (container.querySelector('[data-mp-item="' + key + '"]')) return;
+  		const sample = container.querySelector('div[class*="_itemWrap_"]');
   		if (!sample) return;
   		const wrap = document.createElement("div");
   		wrap.className = sample.className;
@@ -912,7 +1052,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   			'<span class="' + labelCls + '">' + label + "</span>";
   		listen(btn, "click", onClick);
   		wrap.appendChild(btn);
-  		list.appendChild(wrap);
+  		container.appendChild(wrap);
   	}
 
   	// 0.2.2 的轨迹标签可能不渲染，复用官方 header 的 store 与 selectView。
@@ -941,13 +1081,13 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   				throw new Error("请在设置 → 通用开启显示代码工作视图");
   			}
   			view.face.selectView(target);
-  			document.querySelector('.wSkVaW_headerUtilities button[aria-label="更多操作"][aria-expanded="true"]')?.click();
+  			document.querySelector('.wSkVaW_headerUtilities [data-context-menu-trigger][aria-expanded="true"], .wSkVaW_headerUtilities button[aria-label="更多操作"][aria-expanded="true"]')?.click();
   		} catch (e) {
   			window.alert("切换会话视图失败：" + (e && e.message || e));
   		}
   	}
 
-  	function mpInjectTraceItem(list) {
+  	function mpInjectTraceItem(container) {
   		if (!mpIsMobile()) return; // 修复 40：仅移动端；桌面端完全走官方
   		const view = mpConversationView();
   		if (!view) return;
@@ -960,9 +1100,9 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   			: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
   				'<path d="M2 11.5c2.5 0 2.5-7 5-7s2.5 7 5 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
   				'<circle cx="13.8" cy="11.5" r="1.2" fill="currentColor"/></svg>';
-  		mpInjectMenuItem(list, "view-switch", targetLabel, iconSvg, mpToggleConversationView);
+  		mpInjectMenuItem(container, "view-switch", targetLabel, iconSvg, mpToggleConversationView);
   		// 标签/图标随视图状态刷新（同一菜单项复用，避免重复项堆积）
-  		const item = list.querySelector('[data-mp-item="view-switch"]');
+  		const item = container.querySelector('[data-mp-item="view-switch"]');
   		if (item) {
   			const labelEl = item.querySelector('span[class*="_itemLabel_"]');
   			if (labelEl && labelEl.textContent !== targetLabel) labelEl.textContent = targetLabel;
@@ -995,7 +1135,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   	}
   	// ⋯ 按钮点击后立刻注入（不等 observer 的 300ms 节流，避免菜单先显示一项再补）
   	function mpBindMoreButton() {
-  		const more = document.querySelector(".nL4_yW_moreButton");
+  		const more = document.querySelector('.wSkVaW_headerUtilities [data-context-menu-trigger], .nL4_yW_moreButton');
   		if (!more || more.dataset.mpMoreBound) return;
   		more.dataset.mpMoreBound = "1";
   		listen(more, "click", () => { later(mpEnsureRefreshItem, 0); later(mpEnsureRefreshItem, 60); });
@@ -1044,5 +1184,5 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
     document.documentElement.removeAttribute("data-mobile");
   }
 
-  return { disposeShell, mpSyncMobileAttr, mpBuildShell, mpSyncDrawer, mpAnchorBurger, bindTitleRename, mpEnsureRefreshItem, mpOpenDrawer, mpCloseDrawer, mpTeardownMobile };
+  return { disposeShell, mpSyncMobileAttr, mpBuildShell, mpSyncDrawer, mpAnchorBurger, bindTitleRename, mpEnsureRefreshItem, mpEnsureGuideScroll, mpEnsureWorkspaceExpanded, mpBindSessionOverflow, mpOpenDrawer, mpCloseDrawer, mpTeardownMobile };
 }

@@ -225,6 +225,21 @@ export const CSS = `
 .mp-drawer-mask.mp-drawer-closing {
   transition: opacity .13s var(--ds-ease-in-out, ease) !important;
 }
+/* ══ 8b. 右侧栏 guide 卡片：把官方 tabBody 的裁剪盒改成外层滚动 ═══════
+   官方 .P3OORG_tabBody{height:100%;overflow:hidden} 把 guide 的父级做成定高
+   裁剪盒，而 guide 只有 min-height:100%、没有 overflow；插件/工具卡片多时
+   上下对称溢出被裁掉，唯一 overflow:auto 的 paneBody 的 scrollHeight 又恒
+   等于 clientHeight，手势完全滑不动（约 9–11 张到临界）。
+   JS 只给 guide 所在 tabBody 打 mp-guide-tab-body（不碰终端/浏览器等其他
+   tab）；这里放开裁剪并让 guide 不再被 flex 压缩，滚动交还 paneBody。
+   —— 2026-11-22 修复：右侧栏卡片多时无法上下滑。 */
+[data-mobile] [data-sidebar-right-tab].mp-guide-tab-body {
+  overflow: visible !important;
+}
+[data-mobile] [data-sidebar-right-guide] {
+  flex: none !important;
+}
+
 /* 汉堡按钮：固定左上，浮在正文之上（自建元素，不注入 React 子树） */
 .mp-nav-btn {
   /* ⚠️ 默认 display:none，仅 [data-mobile] 下显示（桌面端不受影响）。
