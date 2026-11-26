@@ -212,6 +212,7 @@ class EngineManager private constructor(
         _uiStage.value = UiStage.None
     }
 
+    private val remoteIdentityVault = RemoteIdentityVault(context.filesDir)
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
@@ -1379,6 +1380,9 @@ class EngineManager private constructor(
         pb.environment().putAll(additions.environment)
         val proc = try {
             check(executionGate.allowed()) { "Repair execution permit ended before process launch" }
+            // Presence advertises the new capability. An advertised but broken socket fails closed.
+            pb.environment()["DSH_JIULING_DEVICE_VAULT"] = remoteIdentityVault.path.absolutePath
+            runCatching { remoteIdentityVault.start() }.onFailure { Log.w(TAG, "Device identity vault unavailable") }
             pb.start()
         } catch (t: Throwable) {
             stopEngineResources()
@@ -1615,6 +1619,7 @@ class EngineManager private constructor(
             if (!child.waitFor(3, TimeUnit.SECONDS)) return@withContext false
         }
         if (process === child) process = null
+        remoteIdentityVault.stop()
         ShizukuChannel.stop()
         WirelessDebugging.stopWatcher()
         WirelessDebugging.stopFixedPortGuard()
@@ -1625,6 +1630,7 @@ class EngineManager private constructor(
     private fun stopEngineResources(): Boolean {
         // Shizuku 桥随引擎一起收：它的接受线程是 daemon、名字随进程释放，
         // 但显式关掉能让下一次 start() 重新绑定同一个名字而不撞车。
+        remoteIdentityVault.stop()
         ShizukuChannel.stop()
         process?.let { p ->
             Log.i(TAG, "停止引擎")
