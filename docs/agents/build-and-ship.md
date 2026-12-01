@@ -46,6 +46,8 @@ PowerShell：
 
 产物进入 `app/build/outputs/apk/<flavor>/release/`。正式发布需要双包 versionCode 一致、gecko versionName 对应 system 的 `-gecko` 后缀、证书一致。versionCode 单调递增；恢复旧行为通常发行更高 versionCode 的修复包，不能默认安装低版本。
 
+2026-12-01 的啾灵互联 rc.16 配套包是例外的**同版内容更新记录**：Android `versionName` 保持 `0.5.3` / `0.5.3-gecko`、versionCode 保持 `117`，不代表增加了 Android 版本。夸克上传原包先由隔离 checkout 构建，再将源码与锁改动导入本机 `main`；其后在 `main` 上的再构建已完成签名校验，两个 APK 的全部 ZIP 条目分别与夸克原包 966 / 999 项一致，但整体 APK 摘要不同且再构建包未上传。精确摘要、npm 与 APK 内插件版本差别、验收边界见[rc.16 构建记录](../history/2026-12-01-jiuling-rc16.md)。复现构建所需的大型资产可从可信匹配 APK 校验恢复，步骤见[资产重建说明](regen-assets.md)。还须执行当前源码所需门禁，不能把既有 APK 检查或当时发布记录当作本轮新构建/真机验收。
+
 ## 本地候选与来源绑定
 
 ```bash

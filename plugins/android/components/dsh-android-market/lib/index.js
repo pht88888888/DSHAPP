@@ -214,7 +214,49 @@ let marketGateWarned = false;
  *
  * @param {object} ctx - Cordis 上下文（已注入 `webServer`）。
  */
+// The route accepts a deliberate UI action. Archive identity and path come from the APK.
+const JIULING_ROUTE = '/api/dsh-android/market/embedded-jiuling';
+const JIULING_PACKAGE = 'dsh-jiuling-link';
+
+function registerEmbeddedJiuling(ctx) {
+	const archive = process.env.DSH_JIULING_LINK_BUNDLED_TARBALL;
+	const version = process.env.DSH_JIULING_LINK_BUNDLED_VERSION;
+	if (!archive || !version) return;
+	ctx.effect(() => ctx.webServer.register({
+		kind: 'exact', path: JIULING_ROUTE,
+		async handler(req, res) {
+			const send = (status, result) => {
+				res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+				res.end(JSON.stringify(result));
+			};
+			const rejection = marketRejection(ctx, req);
+			if (rejection !== undefined) return send(rejection, { error: 'rejected' });
+			if (req.method === 'GET') return send(200, { version });
+			if (req.method !== 'POST') return send(405, { error: 'method' });
+			if (req.headers['x-dsh-embedded-jiuling'] !== 'install' || req.headers['sec-fetch-site'] === 'cross-site' || req.headers['content-length'] !== '0' && req.headers['content-length'] !== undefined || req.headers['transfer-encoding']) {
+				return send(403, { error: 'rejected' });
+			}
+			const manager = ctx.get('pluginManager');
+			if (!manager) return send(503, { error: 'unavailable' });
+			try {
+				const result = await manager.installBundle(`file:${archive}`, {
+					enabled: true, saveExact: true, expected: { name: JIULING_PACKAGE, version },
+				});
+				// Return only actionable public state. Do not expose filesystem paths or raw diagnostics.
+				if (result.error?.code === 'already-installed') return send(409, { error: 'already-installed' });
+				if (result.bundle !== JIULING_PACKAGE || result.version !== version || !['applied', 'restart-required'].includes(result.application)) {
+					return send(500, { error: 'install-failed' });
+				}
+				return send(200, { version, application: result.application });
+			} catch {
+				return send(500, { error: 'install-failed' });
+			}
+		},
+	}), 'dsh-android-market: embedded Jiuling Link');
+}
+
 export function apply(ctx) {
+	registerEmbeddedJiuling(ctx);
 	ctx.effect(
 		() =>
 			ctx.webServer.register({

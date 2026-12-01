@@ -16,6 +16,17 @@ node tools/build-plugin-components.mjs pack-check
 
 引擎 Web 兼容资产只包含官方 dist 与 engine 客户端文件，不再包含 Android mobileui 树。引擎归档、polyfill、编译目标和工具来源都需要匹配 manifest。兼容资产生成与插件构建分别管理，不互相覆盖。
 
+## 从已知 APK 恢复锁定运行资产
+
+大型 `.bin` / `.zip` 运行资产通常不在 Git 工作树中。对于与当前[运行资产锁](../../catalogs/runtime-assets.lock.json)对应的可信 release APK，可用仓库内的 [restore-locked-apk-assets.py](../../tools/restore-locked-apk-assets.py) 将锁定资产恢复到 `app/src/main/assets/`：
+
+```bash
+python3 tools/restore-locked-apk-assets.py <trusted-release.apk>
+node tools/check-runtime-assets.mjs
+```
+
+脚本会先逐项检查 APK 中锁定条目的唯一性、大小与 SHA-256，并在全部条目校验完后才处理目标文件；与锁一致的现有资产不重写，只替换缺失或不匹配项。输入必须来自可信渠道且确实对应当前锁，不能把旧版或未知 APK 当作恢复源。该操作恢复的是已观察制品，不补足上游源码、许可证或从零重建配方，不会更改锁或生成 APK。rc.16 的具体包摘要与范围见[构建记录](../history/2026-12-01-jiuling-rc16.md)。
+
 ## 仓库维护的 C 源码
 
 本仓有三份规范源码：

@@ -42,8 +42,8 @@
       "id": "engine",
       "path": "app/src/main/assets/engine.bin",
       "apkEntry": "assets/engine.bin",
-      "bytes": 52999222,
-      "sha256": "e2e6c022c0aeaeaabafeff91e1ff0d107b59515febc87cbb6ac1cd1c7220dcd7",
+      "bytes": 53412177,
+      "sha256": "22cba4163aaac310fc679c26c40ce5bc1688ed0d87f5ac85fa34aeedab6d13ca",
       "source": {
         "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.2.2-rc.5.tgz",
         "version": "0.2.2-rc.5",
@@ -258,8 +258,8 @@
       "id": "webview-compat",
       "path": "app/src/main/assets/webview-compat.zip",
       "apkEntry": "assets/webview-compat.zip",
-      "bytes": 7763007,
-      "sha256": "d6d208b1900b26a9316e57e192a84389679ce50f8ae585323e62dc94c7b3e377",
+      "bytes": 8197150,
+      "sha256": "f34aacc8bfe7433738f34341ff456b53a51b2f5b08c46346745cf5cec4d5cf4b",
       "source": {
         "location": "tools/build-webview-compat.mjs",
         "version": null,
@@ -270,6 +270,17 @@
         "status": "source-recipe",
         "note": "Chrome73 official-engine compatibility; current engine archive hash is locked separately.",
         "abi": null
+      }
+    },
+    {
+      "id": "jiuling-link-bundle",
+      "path": "app/src/main/assets/jiuling-link-bundle.bin",
+      "apkEntry": "assets/jiuling-link-bundle.bin",
+      "bytes": 333815,
+      "sha256": "82c57765b82f116d00c58e3a298e276c935ad074f9edd45ec8de531271c56dd1",
+      "source": {
+        "name": "dsh-jiuling-link",
+        "version": "0.2.1-dev.20261201.10"
       }
     }
   ],

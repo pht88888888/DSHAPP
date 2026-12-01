@@ -359,6 +359,9 @@ const PAGE_SHIM_SOURCE = `(function (post) {
           for (var i = 0; i < slice.length; i++) s += String.fromCharCode(slice[i]);
           p('downloadChunk', [btoa(s), url, name]);
         }
+        if (u8.length === 0 && new URL(url).pathname === '/api/jiuling-link/download') {
+          p('downloadChunk', ['', url, name]);
+        }
         p('downloadEnd', [url, name]);
       })
       .catch(function (e) {

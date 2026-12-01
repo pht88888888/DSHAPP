@@ -932,6 +932,8 @@ export function createMobileLayout() {
   	document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(setupSettingsDialog);
   	document.addEventListener("click", onNewSessionClick, true);
   	document.addEventListener("click", onSessionRowClick, true);
+  	document.addEventListener("jiuling:expand-mobile-drawer", openDrawer);
+  	document.addEventListener("jiuling:collapse-mobile-drawer", closeDrawer);
   	document.addEventListener("click", onPanelRowClick, true);   /* 修复 66 */
   	const disposePressFeedback = setupPressFeedback();
   	const disposeImePrejudge = setupImePrejudge();   /* 修复 65 */
@@ -1017,6 +1019,8 @@ export function createMobileLayout() {
   		mpStatsObserver.disconnect();
   		document.removeEventListener("click", onNewSessionClick, true);
   		document.removeEventListener("click", onSessionRowClick, true);
+  	document.removeEventListener("jiuling:expand-mobile-drawer", openDrawer);
+  	document.removeEventListener("jiuling:collapse-mobile-drawer", closeDrawer);
   		disposePressFeedback();
   		disposeImePrejudge();
   		window.clearInterval(t);

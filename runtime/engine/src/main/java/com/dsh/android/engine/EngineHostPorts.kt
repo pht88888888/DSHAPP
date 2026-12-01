@@ -17,6 +17,8 @@ fun interface EngineExecutionGate {
     fun allowed(): Boolean
     /** Normal hosts retain legacy stop behavior; repair hosts must explicitly fence escalation. */
     fun allowForceStop(): Boolean = true
+    /** The private cache is never available to repair validation or unknown hosts. */
+    fun allowsJiuLingCache(): Boolean = false
 }
 
 data class EngineLaunchExtension(

@@ -43,6 +43,8 @@ to narrow screens. You get **the same frontend as on desktop**, just in your poc
 ## Highlights
 
 - **Real agent capabilities** — `bash`, file read/write, `grep`/`glob` and a terminal PTY all work; the model edits your project for real.
+- **Cached session recovery** — encrypted local snapshots and deltas restore a cached conversation and its navigation state; connection resumes when the device is back online.
+- **Device identity and pairing grants** — Android Keystore protects the private identity key, while existing paired-device grants survive reconnects.
 - **Dual web engines** — the `system` build is small; the `gecko` build bundles GeckoView for older devices or cropped system WebViews. Different `applicationId`s, so **both can be installed side by side** with separate data.
 - **Floating bubble** — summon the app any time, with custom appearance, frame animation and video layers.
 - **UI debugging tools** — the model can look at the screen and tap buttons, enabling end-to-end self-testing.
@@ -99,6 +101,8 @@ usable APK.**
 
 Sources, rebuildable scope and remaining input gaps are documented in
 [assets](docs/agents/regen-assets.md) and [native provenance](docs/architecture/native-provenance.md).
+When available, runtime assets can be integrity-checked and restored from a trusted APK matching the current lock with the
+[locked-asset restore tool](tools/restore-locked-apk-assets.py); this does not provide a from-source rebuild recipe.
 
 </details>
 

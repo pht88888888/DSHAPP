@@ -213,6 +213,7 @@ class EngineManager private constructor(
     }
 
     private val remoteIdentityVault = RemoteIdentityVault(context.filesDir)
+    private val jiulingCacheVault = JiuLingCacheVault(context) { executionGate.allowsJiuLingCache() }
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
@@ -1378,8 +1379,27 @@ class EngineManager private constructor(
         resumePrivilegedChannel()
 
         pb.environment().putAll(additions.environment)
+        pb.environment().remove("DSH_JIULING_LINK_BUNDLED_TARBALL")
+        pb.environment().remove("DSH_JIULING_LINK_BUNDLED_VERSION")
+        pb.environment().remove("DSH_JIULING_LINK_BUNDLED_SHA256")
+        pb.environment().remove("DSH_JIULING_LINK_BUNDLED_BYTES")
+        if (executionGate.allowsJiuLingCache()) {
+            runCatching { EmbeddedJiulingBundle.stage(context.assets, dshHome) }
+                .onSuccess { archive ->
+                    pb.environment()["DSH_JIULING_LINK_BUNDLED_TARBALL"] = archive.absolutePath
+                    pb.environment()["DSH_JIULING_LINK_BUNDLED_VERSION"] = EmbeddedJiulingBundle.version
+                    pb.environment()["DSH_JIULING_LINK_BUNDLED_SHA256"] = EmbeddedJiulingBundle.sha256
+                    pb.environment()["DSH_JIULING_LINK_BUNDLED_BYTES"] = archive.length().toString()
+                }
+                .onFailure { Log.w(TAG, "Embedded Jiuling Link archive unavailable") }
+        }
+        var cacheLease: java.io.Closeable? = null
         val proc = try {
             check(executionGate.allowed()) { "Repair execution permit ended before process launch" }
+            pb.environment().remove("DSH_JIULING_CACHE_VAULT")
+            cacheLease = runCatching { jiulingCacheVault.start() }
+                .onFailure { Log.w(TAG, "JiuLing cache vault unavailable") }.getOrNull()
+            if (cacheLease != null) pb.environment()["DSH_JIULING_CACHE_VAULT"] = jiulingCacheVault.path.absolutePath
             // Presence advertises the new capability. An advertised but broken socket fails closed.
             pb.environment()["DSH_JIULING_DEVICE_VAULT"] = remoteIdentityVault.path.absolutePath
             runCatching { remoteIdentityVault.start() }.onFailure { Log.w(TAG, "Device identity vault unavailable") }
@@ -1395,8 +1415,11 @@ class EngineManager private constructor(
         var readyUrl: String? = null
         // waitFor, not stdout EOF: descendants can retain a pipe after the Node child exits.
         // Wake startup immediately even when those descendants still own the stdout pipe.
+        val launchedCacheVault = cacheLease
         Thread({
-            try { proc.waitFor() } finally { readyLatch.countDown(); repairExclusion.close() }
+            try { proc.waitFor() } finally {
+                try { launchedCacheVault?.close() } finally { readyLatch.countDown(); repairExclusion.close() }
+            }
         }, "dsh-engine-repair-exclusion").apply { isDaemon = true; start() }
 
         // 只用一个后台线程从头到尾持续消费 stdout。
@@ -1612,6 +1635,7 @@ class EngineManager private constructor(
 
     /** Repair cleanup is cooperative: never escalates SIGTERM to destroyForcibly/SIGKILL. */
     suspend fun stopForRepair(): Boolean = withContext(Dispatchers.IO) {
+        jiulingCacheVault.stop()
         val child = process
         userStopped = true
         if (child != null && child.isAlive) {
@@ -1628,6 +1652,7 @@ class EngineManager private constructor(
     }
 
     private fun stopEngineResources(): Boolean {
+        jiulingCacheVault.stop()
         // Shizuku 桥随引擎一起收：它的接受线程是 daemon、名字随进程释放，
         // 但显式关掉能让下一次 start() 重新绑定同一个名字而不撞车。
         remoteIdentityVault.stop()

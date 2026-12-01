@@ -550,6 +550,56 @@ window.__ModuleLoader__.load({
 		 * @param {object} scope - `ctx.inject` 的子 fiber，用来取 `remote` 服务。
 		 * @returns {object} React 元素。
 		 */
+
+		function EmbeddedJiulingInstall({ installed, refreshInstalled, styles }) {
+			const React = marketReact;
+			const route = '/api/dsh-android/market/embedded-jiuling';
+			const zh = (document.documentElement.lang || navigator.language || '').toLowerCase().startsWith('zh');
+			const [version, setVersion] = React.useState(null);
+			const [status, setStatus] = React.useState('idle');
+			const installing = React.useRef(false);
+			React.useEffect(() => {
+				let mounted = true;
+				window.fetch(route, { cache: 'no-store' }).then((res) => res.ok ? res.json() : null).then((data) => {
+					if (mounted && data && typeof data.version === 'string') setVersion(data.version);
+				}).catch(() => {});
+				return () => { mounted = false; };
+			}, []);
+			if (!version || installed.bundles.has('dsh-jiuling-link') && status === 'idle') return null;
+			const install = async () => {
+				if (installing.current || installed.phase !== 'ready' || installed.bundles.has('dsh-jiuling-link')) return;
+				installing.current = true;
+				setStatus('installing');
+				try {
+					const res = await window.fetch(route, { method: 'POST', headers: { 'x-dsh-embedded-jiuling': 'install' }, cache: 'no-store' });
+					if (res.status === 409) setStatus('preserved');
+					else if (res.ok) {
+						const result = await res.json();
+						setStatus(result.application === 'restart-required' ? 'restart' : 'done');
+					} else setStatus('error');
+				} catch { setStatus('error'); }
+				finally {
+					installing.current = false;
+					await refreshInstalled();
+				}
+			};
+			const messages = zh ? {
+				installing: '正在安装…', preserved: '已保留现有安装', restart: '已安装，重启后生效',
+				done: '已安装', error: '安装失败，可以重试',
+			} : {
+				installing: 'Installing…', preserved: 'Existing installation preserved', restart: 'Installed. Restart to apply.',
+				done: 'Installed', error: 'Installation failed. Try again.',
+			};
+			return React.createElement('div', { style: styles.card },
+				React.createElement('h4', { style: styles.pkgName }, zh ? '啾灵互联' : 'Jiuling Link'),
+				React.createElement('p', { style: styles.meta }, (zh ? '安装包随应用提供 · ' : 'Bundled with this app · ') + version),
+				['idle', 'error', 'installing'].includes(status) && React.createElement('button', {
+					type: 'button', style: styles.btn, disabled: status === 'installing' || installed.phase !== 'ready', onClick: install,
+				}, zh ? '安装内置版本' : 'Install bundled version'),
+				messages[status] && React.createElement('p', { style: styles.meta, role: 'status' }, messages[status]),
+			);
+		}
+
 		function marketSection(props, scope) {
 			const React = marketReact;
 			const S = MARKET_S;
@@ -1061,6 +1111,7 @@ window.__ModuleLoader__.load({
 
 			// ── 组装分节 ────────────────────────────────────────────────
 			const body = [];
+			body.push(React.createElement(EmbeddedJiulingInstall, { key: "embedded-jiuling", installed, refreshInstalled: loadInstalled, styles: S }));
 
 			// ⚠️ **刻意不放 h3 标题**：设置页的导航栏已经显示了本分节的名字
 			//   （就是 `register()` 里那个 `label`），再放一个同名 h3 是重复信息，

@@ -54,6 +54,7 @@ class SystemWebHost(
 
     /** 最近一次发起加载的 URL（见 [WebHost.currentUrl] 的语义说明）。 */
     private var lastLoadedUrl: String? = null
+    private val markdownSave = RemoteDraftMarkdownSave({ lastLoadedUrl }, callbacks.onDownloadStream)
 
     /** 是否已经提交过至少一帧（见 [awaitFirstFrame]）。 */
     private var painted = false
@@ -184,9 +185,15 @@ class SystemWebHost(
                 return true
             }
 
+            override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+                markdownSave.dismiss()
+                super.onPageStarted(view, url, favicon)
+            }
+
             override fun onPageFinished(view: WebView, url: String?) {
                 if (destroyed) return
                 super.onPageFinished(view, url)
+                markdownSave.offer(view, url)
                 callbacks.onPageFinished(url)
             }
 
@@ -459,6 +466,12 @@ class SystemWebHost(
             ): Boolean {
                 if (destroyed) { result?.cancel(); return true }
                 Log.i(Log.TAG, "页面 prompt: ${message?.take(200)}")
+                if (message?.startsWith(RemoteDraftMarkdownSave.messagePrefix) == true) {
+                    if (view === webView && result != null) {
+                        markdownSave.show(webView, url, message, defaultValue, result)
+                    } else result?.cancel()
+                    return true
+                }
                 // prompt 一律返回 null（等同取消）：本 App 不用它收集输入，
                 // 而让用户面对一个没有样式的输入框只会造成误操作。
                 callbacks.onJsDialog?.invoke(JsDialogKind.Prompt, message ?: "", null)
@@ -670,6 +683,7 @@ class SystemWebHost(
         destroyed = true
         uiHandler.removeCallbacksAndMessages(null)
         annotations.clear()
+        markdownSave.dismiss()
         pendingPaintAction = null
         val chooser = filePathCallbackRef
         filePathCallbackRef = null

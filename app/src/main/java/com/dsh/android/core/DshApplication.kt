@@ -129,6 +129,7 @@ class DshApplication : Application() {
                 override fun allowed() = com.dsh.android.repair.RepairRuntimeGate.canRun(this@DshApplication)
                 override fun allowForceStop() = com.dsh.android.repair.RepairRuntimeGate.activePermit() == null &&
                     !com.dsh.android.repair.RepairRuntimeGate.blocked(this@DshApplication)
+                override fun allowsJiuLingCache() = !BuildConfig.IS_REPAIR_ASSISTANT && allowForceStop()
             },
         )
         if (com.dsh.android.repair.RepairRuntimeGate.blocked(this)) return

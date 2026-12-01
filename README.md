@@ -42,6 +42,8 @@ APK 内置 Termux 环境跑一个 Node，Node 上跑 DSH 引擎，再用 WebView
 ## 亮点
 
 - **Agent 能力不打折** —— `bash`、文件读写、`grep`/`glob`、终端 PTY 全部可用，模型能真的改你的项目。
+- **会话缓存与快速恢复** —— 本地加密保存会话快照和增量；重新进入已缓存会话时恢复聊天视图与导航状态，设备恢复网络后继续连接。
+- **设备身份与配对授权** —— 私钥由 Android Keystore 保护，保留已配对设备授权；恢复连接时不要求重复配对。
 - **双 Web 内核** —— `system` 版小；`gecko` 版自带 GeckoView，老设备或系统 WebView 被裁的设备也能跑。
   两个包 **applicationId 不同，可同装一台机器**，数据互不干扰。
 - **悬浮球** —— 随时唤起，支持自定义外观、帧动画、视频图层。
@@ -97,7 +99,7 @@ $env:JAVA_HOME = "<你的 JDK 17 路径>"
 | 其余 26 个 | < 1 MB | 自编译 native 绑定 / 内置插件 zip |
 
 来源、可重建范围与现存输入缺口见[资产重建说明](docs/agents/regen-assets.md)与
-[原生来源记录](docs/architecture/native-provenance.md)。`keyinject` 已由 gateway 路径替代并退休。
+[原生来源记录](docs/architecture/native-provenance.md)。可从与当前锁匹配的可信 APK 校验恢复资产，使用[锁定资产恢复工具](tools/restore-locked-apk-assets.py)；这不等同于补齐从零重建配方。`keyinject` 已由 gateway 路径替代并退休。
 
 </details>
 

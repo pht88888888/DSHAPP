@@ -152,7 +152,7 @@ class MainActivity : AppCompatActivity() {
     private var engineBoot: Job? = null
 
     /** 资产版本戳：改了引擎内容就改这里，App 会重新解包（`-2`：engine.bin/bootstrap 经 trim-runtime-assets 裁剪）。 */
-    private val assetStamp = "0.2.2-rc.5-3"
+    private val assetStamp = "0.2.2-rc.5-native-22cba4163aaac310"
 
     /**
      * 原生上传兜底通道。
@@ -1444,8 +1444,12 @@ class MainActivity : AppCompatActivity() {
 
         // 优先用 Content-Disposition 里的文件名（引擎给的是 dsh-session-<id>.zip）。
         // ⚠️ 必须清洗：Content-Disposition 是服务端可控的，可含 ../ → 路径穿越
+        val workspaceName = if (Uri.parse(url).path == "/api/jiuling-link/download") {
+            req.contentDisposition?.substringAfter("; filename*=UTF-8''", "")
+                ?.takeIf { it.isNotEmpty() }?.let { Uri.decode(it) }
+        } else null
         val filename = SessionDownloadService.sanitizeName(
-            URLUtil.guessFileName(url, req.contentDisposition, req.mimeType),
+            workspaceName ?: URLUtil.guessFileName(url, req.contentDisposition, req.mimeType),
         )
         val cookie = cookieForDownload(url)
         val target = downloadTargetDir()

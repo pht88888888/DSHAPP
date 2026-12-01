@@ -45,6 +45,7 @@ export function createKeyboardGuards(mpIsMobile, mpSessionsOf, getInputTriggers)
   	const onFocusIn = (e) => {
   		const t = e.target;
   		if (!isComposerInput(t)) return;
+  		if (t.hasAttribute("data-jl-command-focus") && t.closest("[data-jl-draft]")) return;
   		// 修复 29：必须是「用户直接点了输入框本身」才放行。
   		// ⚠️ 旧判据 lastDownTarget.closest('[data-composer-seat]') 会把
   		//   composer 内的**所有按钮**（指令「+」、添加附件、模型选择、访问模式、
