@@ -29,7 +29,7 @@ sourceSnapshot 包含本台账与架构文档。source-record 后冻结源码文
 
 ## 当前模块与装配
 
-[settings.gradle.kts](../../settings.gradle.kts)已注册 `:app`、`:core:contracts`、`:core:logging`、`:runtime:termux`、`:runtime:engine`、`:platform:privilege`、`:web:contract`、`:web:host`、`:feature:browser`、`:feature:bubble`、`:bridge:transport` 以及 `:repair:contract`、`:repair:assistant`，共 13 模块。bubble 已完成物理接入，不再标 pending；独立模块编译和整体验收仍分别等待实际结果。
+[Gradle 配置](../../settings.gradle.kts)注册了 14 个模块，包括独立的 `:remote:app`。原生端的配对、存储、真机和共存验收见[原生端开发状态](../../remote/app/README.md)。
 
 - Application 注入 EngineCommandMailboxes、内核身份与配对操作；引擎不引用 app Service/具体命令桥。
 - app 注入 RuntimeAppInfo，core/logging 不主动采集跨领域快照；三类诊断组装留在 app diagnostics，旧 Kotlin package 保留。

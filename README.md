@@ -41,6 +41,7 @@ APK 内置 Termux 环境跑一个 Node，Node 上跑 DSH 引擎，再用 WebView
 
 ## 亮点
 
+- **独立原生远程端（开发中）** —— `:remote:app` 提供手机端配对界面，AgentLoop、模型与工具由电脑 DSH 执行。原生端可与早期独立版及 DSH System / Gecko 融合版同时安装。[开发和验收状态](remote/app/README.md)
 - **Agent 能力不打折** —— `bash`、文件读写、`grep`/`glob`、终端 PTY 全部可用，模型能真的改你的项目。
 - **会话缓存与快速恢复** —— 本地加密保存会话快照和增量；重新进入已缓存会话时恢复聊天视图与导航状态，设备恢复网络后继续连接。
 - **设备身份与配对授权** —— 私钥由 Android Keystore 保护，保留已配对设备授权；恢复连接时不要求重复配对。
@@ -59,6 +60,7 @@ APK 内置 Termux 环境跑一个 Node，Node 上跑 DSH 引擎，再用 WebView
 |---|---|---|
 | `DSH<版本>.apk` | `com.dsh.android` | 绝大多数设备，体积小 |
 | `DSH<版本>-gecko.apk` | `com.dsh.webview` | 老设备 / 系统 WebView 不可用时 |
+| 啾灵互联原生版（开发中） | `cloud.jiuling.remote.nativeclient` | 已接入电脑配对、工作区、会话目录、文字历史、实时更新、发消息和停止生成。构建与状态见[独立原生端](remote/app/README.md) |
 
 > **仅支持 arm64-v8a，`targetSdk = 28`，只能侧载。** 两条都是平台硬约束而不是疏忽，
 > 原因见[硬约束](#硬约束)。

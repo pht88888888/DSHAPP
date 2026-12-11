@@ -276,29 +276,29 @@
       "id": "jiuling-link-bundle",
       "path": "app/src/main/assets/jiuling-link-bundle.bin",
       "apkEntry": "assets/jiuling-link-bundle.bin",
-      "bytes": 342523,
-      "sha256": "0d6c91543a1f5fed0b7ac8ecbb6d9393832fbba1cfa729e4d2a80a990dcbbb44",
+      "bytes": 341382,
+      "sha256": "92706d71c21d7e20e681d5c622c45ff1d2fafc4c7b29c9fcdeed506e5d051528",
       "source": {
         "name": "dsh-jiuling-link",
-        "version": "0.2.1-rc.23"
+        "version": "0.2.1-rc.24"
       }
     },
     {
       "id": "jiuling-link-zip",
       "path": "app/src/main/assets/jiuling-link.zip",
       "apkEntry": "assets/jiuling-link.zip",
-      "bytes": 1860512,
-      "sha256": "f2c9aa0e2ff0b6d808cc80db5352243980d2e90a708c3c63b8e42dc39ac1c70e",
+      "bytes": 1856225,
+      "sha256": "857e166461247dc876819822be0d1691eed9ba9cb95c85b0012fd778040241ac",
       "source": {
         "kind": "npm-tarball",
         "name": "dsh-jiuling-link",
-        "version": "0.2.1-rc.23",
-        "sha256": "982e3e7a3e159e9fdcbb4a553be2f1d7506b6c8ceee291e172ca0ac78cc6fd5e",
-        "bytes": 343996
+        "version": "0.2.1-rc.24",
+        "sha256": "d28cea775e4e4b459171912dea3a30b10efa6a8868a9bf89f8bc439e10933056",
+        "bytes": 342826
       },
       "build": {
         "status": "source-recipe",
-        "note": "node tools/build-jiuling-builtin.mjs build --bundle <dsh-jiuling-link-0.2.1-rc.23.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
+        "note": "node tools/build-jiuling-builtin.mjs build --bundle <dsh-jiuling-link-0.2.1-rc.24.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
         "abi": null
       }
     },
@@ -307,13 +307,13 @@
       "path": "app/src/main/assets/jiuling-link.manifest.json",
       "apkEntry": "assets/jiuling-link.manifest.json",
       "bytes": 10951,
-      "sha256": "7522e940f1d2c7108935a987ee099e38a42c9c8d7575842d7d35e00e09d205bc",
+      "sha256": "352235ddc1686b412eb35f39c90932f3dd81189e641039a9722c85a5d4bc44bb",
       "source": {
         "kind": "npm-tarball",
         "name": "dsh-jiuling-link",
-        "version": "0.2.1-rc.23",
-        "sha256": "982e3e7a3e159e9fdcbb4a553be2f1d7506b6c8ceee291e172ca0ac78cc6fd5e",
-        "bytes": 343996
+        "version": "0.2.1-rc.24",
+        "sha256": "d28cea775e4e4b459171912dea3a30b10efa6a8868a9bf89f8bc439e10933056",
+        "bytes": 342826
       },
       "build": {
         "status": "source-recipe",

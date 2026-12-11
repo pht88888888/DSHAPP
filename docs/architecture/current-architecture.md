@@ -1,6 +1,6 @@
 # 当前职责、状态与资源归属
 
-本文记录当前已落盘实现、装配与资源 owner；[批准方案](reorganization-plan.md)保留设计目标，[实施台账](execution-status.md)记录证据与未决项。模块注册、局部编译和分层验收分别记录，不互相替代。当前按[Gradle 注册表](../../settings.gradle.kts)已接入 13 个模块，包含 `:feature:bubble`；悬浮球源码、三份 UI helpers、23 份资源、三份字符串资源及服务声明已迁入该模块。注册和迁移完成不等于独立编译或双 flavor 验收通过。
+本文记录当前已落盘实现、装配与资源 owner；[批准方案](reorganization-plan.md)保留设计目标，[实施台账](execution-status.md)记录证据与未决项。模块注册、局部编译和分层验收分别记录，不互相替代。当前按[Gradle 注册表](../../settings.gradle.kts)已接入 14 个模块，新增独立 `:remote:app` 啾灵互联远程客户端；原 13 个 DSH/救援模块及其职责不变。`:remote:app` 仅依赖 Android UI 基础库，不接入 DSH 本机引擎或 Web 宿主。
 
 ## 当前物理结构与运行图
 
@@ -19,6 +19,7 @@ flowchart TD
     Bubble[feature:bubble]
     RepairContract[repair:contract]
     RepairAssistant[repair:assistant：独立 APK]
+    RemoteApp[remote:app：独立远程客户端]
     App --> RepairContract
     RepairAssistant --> RepairContract
     RepairAssistant --> Engine
@@ -74,6 +75,7 @@ flowchart TD
 | `:bridge:transport` | 完整文件的原子发布，不拥有领域命令、请求 ID 或执行重试 |
 | `:repair:contract` | 协议 v4：身份/摘要、grant 续租/撤销、应用级虚拟根文件 Agent 请求及原生变更确认参数；不接收任意绝对根或 shell |
 | `:repair:assistant` | 独立 `com.dsh.fixhelp` APK；直接编译原 app 源码、资源和主 Manifest，复用完整 System 宿主、正常启动、全部原版模块及资产，仅追加救援入口、预设、十三工具和授权桥；不依赖目标主 app 的运行状态 |
+| `:remote:app` | 独立原生远程端，拥有专用 APK、UID、数据与 Keystore。负责原生配对界面、v1 传输协议和本机加密配对记录。电脑 DSH 执行 AgentLoop、模型与工具。[原生端](../../remote/app/README.md) |
 
 悬浮球实现由 app 装配并消费 `feature/bubble`；物理迁移保持下表的 process/window/action 分工，不能把状态重新集中到一个类。Bubble 服务声明归 feature Manifest，ShizukuProvider 与 AdbPairingReceiver 声明归 privilege Manifest；权限保护、authority 和 action ID 保持原值。
 

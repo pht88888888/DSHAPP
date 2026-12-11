@@ -34,4 +34,5 @@ include(
     ":runtime:termux", ":runtime:engine", ":platform:privilege",
     ":web:contract", ":web:host", ":feature:browser", ":feature:bubble", ":bridge:transport",
     ":repair:contract", ":repair:assistant",
+    ":remote:app",
 )

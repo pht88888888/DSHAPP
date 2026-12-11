@@ -4,10 +4,10 @@ import { resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const MODULES = [':app', ':core:contracts', ':core:logging', ':runtime:termux', ':platform:privilege', ':runtime:engine', ':web:contract', ':web:host', ':feature:bubble', ':feature:browser', ':bridge:transport', ':repair:contract', ':repair:assistant'];
+export const MODULES = [':app', ':core:contracts', ':core:logging', ':runtime:termux', ':platform:privilege', ':runtime:engine', ':web:contract', ':web:host', ':feature:bubble', ':feature:browser', ':bridge:transport', ':repair:contract', ':repair:assistant', ':remote:app'];
 // Code dependencies are checked against the actual declaring module, not package names.
 export const ALLOWED = {
-  ':app': MODULES.filter(name => name !== ':app' && name !== ':repair:assistant'),
+  ':app': MODULES.filter(name => name !== ':app' && name !== ':repair:assistant' && name !== ':remote:app'),
   ':core:logging': [],
   ':core:contracts': [':core:logging'],
   ':runtime:termux': [':core:logging'],
@@ -15,7 +15,8 @@ export const ALLOWED = {
   ':bridge:transport': [],
   ':repair:contract': [],
   // A second APK composition root compiling the same app sources, not a library dependency on :app.
-  ':repair:assistant': MODULES.filter(name => name !== ':app' && name !== ':repair:assistant'),
+  ':repair:assistant': MODULES.filter(name => name !== ':app' && name !== ':repair:assistant' && name !== ':remote:app'),
+  ':remote:app': [],
   ':runtime:engine': [':core:logging', ':core:contracts', ':runtime:termux', ':platform:privilege'],
   ':web:contract': [],
   ':web:host': [':web:contract', ':core:logging'],

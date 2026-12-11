@@ -1,6 +1,6 @@
 # AGENTS.md — DSH Android 客户端
 
-Android 用 Termux 运行 Node 和官方 DSH 引擎，system WebView / GeckoView 加载官方 Web GUI。移动适配走插件接缝，不另建聊天界面。本机路径和设备信息只放 `AGENTS.local.md`（不入库）。
+原有 `:app`（DSHAPP 融合版）用 Termux 运行 Node 和官方 DSH 引擎，system WebView / GeckoView 加载官方 Web GUI；移动适配走插件接缝。新增的 `:remote:app` 是另一个独立 Android 原生远程客户端，不启动手机本地引擎，AgentLoop 留在配对电脑的 DSH 运行。本机路径和设备信息只放 `AGENTS.local.md`（不入库）。
 
 ## 硬约束
 
@@ -14,7 +14,7 @@ Android 用 Termux 运行 Node 和官方 DSH 引擎，system WebView / GeckoView
 先配置 JDK 17 和 Android SDK，准备[锁定资产](docs/agents/regen-assets.md)。工具版本以[工具链锁](catalogs/toolchain.lock.json)和 Gradle Wrapper 为准，不把本机路径或代理写入通用配置。
 
 ```bash
-bash gradlew :app:assembleSystemDebug :app:assembleGeckoDebug --console=plain
+bash gradlew :app:assembleSystemDebug :app:assembleGeckoDebug :remote:app:assembleDebug --console=plain
 bash tools/check-architecture.sh
 ```
 
