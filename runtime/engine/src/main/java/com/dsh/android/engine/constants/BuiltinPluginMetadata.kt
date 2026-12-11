@@ -99,6 +99,7 @@ internal val LEGACY_ANDROID_PLUGIN_COMPONENTS = listOf(
 internal val BUILTIN_PLUGIN_BUNDLES = listOf(
     BuiltinPluginSpec("android-bundle", ANDROID_BUNDLE_PACKAGE, ANDROID_BUNDLE_ASSET),
     BuiltinPluginSpec("core-memory", CORE_MEMORY_PACKAGE, CORE_MEMORY_ASSET, CORE_MEMORY_LEGACY_DIR, CORE_MEMORY_PATCH, CORE_MEMORY_MARKER),
+    BuiltinPluginSpec("jiuling-link", JIULING_LINK_PACKAGE, JIULING_LINK_ASSET),
     BuiltinPluginSpec("preset-razor", PRESET_RAZOR_PACKAGE, PRESET_RAZOR_ASSET, PRESET_RAZOR_LEGACY_DIR, PRESET_RAZOR_PATCH, PRESET_RAZOR_MARKER, entryId = "preset-razor"),
 )
 
@@ -203,6 +204,18 @@ const val CORE_MEMORY_LEGACY_DIR = "core-memory"
         /** 内容版本戳：改了 `core-memory.zip` 里任何东西都必须改这里。 */
 const val CORE_MEMORY_VERSION = "1.0.0-2"
 const val CORE_MEMORY_STAMP = ".core_memory_version"
+
+        /**
+         * 啾灵互联（dsh-jiuling-link）：出厂 **profile bundle**，安装路径与
+         * dsh-core-memory 相同（`$DSH_HOME/node_modules/`），因此全新安装 APK 后
+         * 插件页直接显示「已安装 + 已启用」，用户也能自己关掉。
+         *
+         * 资产由本仓 `tools/build-jiuling-builtin.mjs` 从独立插件仓的 npm tarball
+         * 生成（只补 `dsh.android.builtinId`，不复制插件源码）。它从没有旧 overlay
+         * 或旧解包目录，所以 spec 不需要 legacyPatch / legacyDir / legacyMarker。
+         */
+const val JIULING_LINK_ASSET = "jiuling-link.zip"
+const val JIULING_LINK_PACKAGE = "dsh-jiuling-link"
 
         /** 插件市场（dsh-android-market）：资产名、包名、overlay 文件名。 */
 const val MARKET_ASSET = "market-plugin.zip"
