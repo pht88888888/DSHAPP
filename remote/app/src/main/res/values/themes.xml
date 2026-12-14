@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.JiulingRemote" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/remote_accent</item>
+        <item name="colorSecondary">@color/remote_accent</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@color/remote_background</item>
+        <item name="android:navigationBarColor">@color/remote_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/remote_background</item>
+        <item name="android:colorAccent">@color/remote_accent</item>
+    </style>
+</resources>

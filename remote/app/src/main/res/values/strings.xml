@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">啾灵互联原生版</string>
+    <string name="app_title">啾灵互联</string>
+    <string name="app_subtitle">远程使用电脑上的 DSH</string>
+    <string name="pairing_title">配对电脑</string>
+    <string name="pairing_instructions">在电脑 DSH 的啾灵互联设置中生成邀请，粘贴到这里，然后在电脑上批准这台手机。</string>
+    <string name="pairing_invitation">电脑端邀请</string>
+    <string name="pairing_start">开始配对</string>
+    <string name="pairing_waiting">正在配对</string>
+    <string name="pairing_waiting_detail">请在电脑上查看并批准配对请求。</string>
+    <string name="pairing_cancel">取消</string>
+    <string name="pairing_loading">正在读取配对状态</string>
+    <string name="pairing_loading_detail">请稍候。</string>
+    <string name="pairing_saved">已配对</string>
+    <string name="pairing_saved_detail">已保存与 %1$s 的配对。</string>
+    <string name="workspace_view">查看工作区</string>
+    <string name="workspace_title">工作区</string>
+    <string name="workspace_pick">选择工作区，查看桌面上的会话。</string>
+    <string name="workspace_empty">这台电脑目前没有授予此手机访问工作区的权限。</string>
+    <string name="workspace_untitled">未命名工作区</string>
+    <string name="session_catalog_title">会话</string>
+    <string name="session_catalog_detail">工作区 · %1$s</string>
+    <string name="session_catalog_empty">%1$s 还没有会话。</string>
+    <string name="session_untitled">未命名会话</string>
+    <string name="session_running">%1$s · 读取时正在运行</string>
+    <string name="catalog_reading">正在读取</string>
+    <string name="catalog_reading_detail">正在连接 %1$s，请稍候。</string>
+    <string name="catalog_back">返回</string>
+    <string name="catalog_previous">上一页</string>
+    <string name="catalog_next">下一页</string>
+    <string name="catalog_unavailable">暂时无法读取</string>
+    <string name="catalog_retry">重试</string>
+    <string name="catalog_retry_detail">请确认电脑上的 DSH 与啾灵互联正在运行，且两端网络可用。</string>
+    <string name="catalog_forbidden">这台电脑拒绝了读取请求。请在电脑端检查当前授权。</string>
+    <string name="catalog_identity_changed">保存的设备身份已失效，请忘记此配对后重新配对。</string>
+    <string name="catalog_revoked">电脑已取消配对。可粘贴新邀请重新配对。</string>
+    <string name="history_title">会话历史</string>
+    <string name="history_session">%1$s</string>
+    <string name="history_older">查看更早消息</string>
+    <string name="history_latest">查看最新消息</string>
+    <string name="history_back">返回会话列表</string>
+    <string name="history_empty">这一页没有可显示的文字消息。</string>
+    <string name="history_user">你</string>
+    <string name="history_assistant">DSH</string>
+    <string name="history_shortened">此条消息过长，当前仅显示开头。</string>
+    <string name="live_draft">输入消息；最多 32 KB</string>
+    <string name="live_send">发送</string>
+    <string name="live_cancel">停止生成</string>
+    <string name="live_sending">正在提交消息…</string>
+    <string name="live_cancelling">正在请求停止…</string>
+    <string name="live_send_accepted">桌面已接受消息。</string>
+    <string name="live_cancel_accepted">桌面已接受停止请求。</string>
+    <string name="live_write_rejected">桌面未接受此操作。</string>
+    <string name="live_uncertain">消息结果未确认。应用不会自动重发；请先查看会话历史，再决定是否重新发送。</string>
+    <string name="live_check_history">检查会话历史</string>
+    <item name="live_draft" type="id" />
+    <item name="live_send" type="id" />
+    <item name="live_cancel" type="id" />
+    <item name="live_write_notice" type="id" />
+    <string name="history_live">查看实时消息</string>
+    <string name="live_title">实时消息</string>
+    <string name="live_connecting">正在连接 · %1$s</string>
+    <string name="live_connected">实时更新中 · %1$s</string>
+    <string name="live_reconnecting">正在重新连接 · %1$s</string>
+    <item name="history_live_button" type="id" />
+    <item name="history_older_button" type="id" />
+    <item name="history_message_body" type="id" />
+    <item name="catalog_items" type="id" />
+    <item name="pairing_secondary" type="id" />
+    <string name="pairing_forget">忘记此配对</string>
+    <string name="pairing_forget_detail">移除此手机保存的配对。若需撤销手机的访问权限，请在电脑端移除这台手机。</string>
+    <string name="pairing_invalid">邀请格式有误，请从电脑端完整复制邀请。</string>
+    <string name="pairing_expired">邀请已过期，请在电脑端重新生成。</string>
+    <string name="pairing_failed">配对未完成。请检查电脑端的批准状态和网络，再生成新邀请。</string>
+    <string name="pairing_unavailable">无法使用配对</string>
+    <string name="pairing_read_failed">无法读取本机保存的配对。可以移除该记录后重新配对。</string>
+    <string name="pairing_save_failed">无法在此手机保存配对。请在电脑端检查已授权的设备。</string>
+    <string name="pairing_android_version">安全配对需要 Android 10 或更高版本。</string>
+    <item name="pairing_status" type="id" />
+    <item name="pairing_instruction" type="id" />
+    <item name="pairing_invitation" type="id" />
+    <item name="pairing_primary" type="id" />
+</resources>

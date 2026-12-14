@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="remote_background">#F6F5F1</color>
+    <color name="remote_surface">#FFFFFF</color>
+    <color name="remote_text">#252A2B</color>
+    <color name="remote_muted">#777D7E</color>
+    <color name="remote_accent">#55777A</color>
+    <color name="remote_accent_soft">#E8F0EF</color>
+    <color name="remote_border">#E5E4DE</color>
+</resources>
