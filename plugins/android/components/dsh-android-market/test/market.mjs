@@ -19,7 +19,19 @@ const stripModule = (source) => source.replace(/^import .*;?\n/gm, '').replace(/
 function officialGateway(sources) {
   const metadata = vm.createContext({});
   vm.runInContext(stripModule(sources.remoteInfo).replace(/^export /gm, '') + '\nglobalThis.createInfo = createTypertRemoteInfo;', metadata);
-  const protocol = vm.createContext({ Error, Service: class {} });
+  const protocol = vm.createContext({
+    Error,
+    // The official protocol now subclasses HarnessError; imports are stripped
+    // to execute the pinned sources without installing the full runtime graph.
+    HarnessError: class HarnessError extends Error {
+      constructor(message, code, options) {
+        super(message, options);
+        this.code = code;
+        this.name = this.constructor.name;
+      }
+    },
+    Service: class {},
+  });
   vm.runInContext(stripModule(sources.protocol) + '\nglobalThis.exports = { RemoteError, isRemoteJsonValue, isRemoteUplinkItem, isTypertOwnedValue, remoteErrorOf };', protocol);
   const context = vm.createContext({ z, createTypertRemoteInfo: metadata.createInfo, ...protocol.exports, AbortController, AbortSignal, Error, Service: class {} });
   vm.runInContext(stripModule(sources.manager).replace('export const TYPERT_REMOTE', 'const TYPERT_REMOTE') + '\nglobalThis.info = TYPERT_REMOTE;', context);
@@ -281,8 +293,9 @@ for (const { label, sources } of contractSets) test(`${realMode ? 'real' : 'pinn
       });
       assert.equal(result.ok, true);
     }
-    for (const [method, values] of [['listBundles', []], ['installBundle', [`${PACKAGE}@1.2.3`, { enabled: true, saveExact: true }]], ['updateBundle', [PACKAGE, '1.2.3', { registry: REGISTRY }]], ['removeBundle', [PACKAGE]]]) {
-      assert.equal(gateway.info.methods[`pluginManager/${method}`].parameters.length, values.length);
+    for (const [method, values] of [['listBundles', [{}]], ['installBundle', [`${PACKAGE}@1.2.3`, { enabled: true, saveExact: true }]], ['updateBundle', [PACKAGE, '1.2.3', { registry: REGISTRY }]], ['removeBundle', [PACKAGE]]]) {
+      const descriptor = gateway.info.methods[`pluginManager/${method}`];
+      assert.equal(descriptor.parameters.length, values.length);
       assert.equal((await gateway.call(method, values, () => ok(null))).ok, true);
     }
 });

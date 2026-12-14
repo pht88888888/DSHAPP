@@ -107,6 +107,15 @@ fun main(args: Array<String>) {
     ...fs, ...path, semver, process, console, URL, Buffer, AbortController, AbortSignal,
     z: fluent, NPM_FILE_SOURCES: [], MAX_TIMER_DELAY_MS: 2147483647,
     TypertRemoteService: class {}, Remote: () => {}, UnsupportedBundlePlatformError: class extends Error {}, 
+    // The official protocol now subclasses HarnessError; imports are stripped to
+    // execute the pinned sources without installing the full runtime graph.
+    HarnessError: class HarnessError extends Error {
+      constructor(message, code, options) {
+        super(message, options);
+        this.code = code;
+        this.name = this.constructor.name;
+      }
+    },
     OFFICIAL_ON_DEMAND_CATALOG: [], OPTIONAL_BUNDLES: [], PROTECTED_PLUGINS: new Set(),
     readProfileManifest: (_app, dir) => readManifest(dir),
     readProfileVersionExemptions: () => ({}), getDshRuntimeVersion: () => '1.0.0',
@@ -122,7 +131,7 @@ fun main(args: Array<String>) {
   Object.assign(manager, {
     profile: { dir: profile, installAnchor: path.join(engine, 'package.json'), startedBundles: [] },
     ownerContext: { get: () => hmr ? {} : undefined, emit() {} },
-    installedFrom: new Map(), managementBundles: new Set(), versionListLimit: 20, versionLookupConcurrency: 4,
+    installedFrom: new Map(), metas: new Map(), managementBundles: new Set(), versionListLimit: 20, versionLookupConcurrency: 4,
     protectsManager: () => false, declaredRows: () => ({ rows: [], overrides: [] }),
     registries: async () => ({ registry: 'https://registry.npmjs.org/', fallbackRegistries: [], resolved: null }),
     askRegistries: async spec => ({ status: 'answered', registry: 'https://registry.npmjs.org/', attempts: [], answer: spec === name ? { versions: ['0.9.0', '1.0.0', '1.1.0', '2.0.0'], 'dist-tags': { latest: '2.0.0' } } : { name, version: spec.split('@').at(-1), dsh: { bundle: { patch: 'cordis.patch.yml' } } } }),
@@ -278,7 +287,7 @@ fun main(args: Array<String>) {
         emit() {}, logger: { warn() {} },
       },
       abort: new AbortController(), installs: new Map(), packageOperations: new Set(),
-      installedFrom: new Map(), managementBundles: new Set(),
+      installedFrom: new Map(), metas: new Map(), managementBundles: new Set(),
       configuredRegistries: { registry: 'https://registry.npmjs.org/', fallbackRegistries: [] },
       reportOperation() {},
       protectsManager: () => false, declaredRows: () => ({ rows: [], overrides: [] }), bundleRows: () => [],

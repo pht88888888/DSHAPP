@@ -7,7 +7,7 @@ import {mkdtemp,writeFile,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {assertSettingsJson,assertModelNamespace} from '../src/main/assets/repair-agent/tools/settings-policy.js';
 const anchor=process.env.DSH_ENGINE_PACKAGE;
-assert.ok(anchor,'Real DSH_ENGINE_PACKAGE rc.5 input required');
+assert.ok(anchor,'Real DSH_ENGINE_PACKAGE rc.1 input required');
 process.env.DSH_REPAIR_ENGINE_PACKAGE=resolve(anchor);
 const req=createRequire(resolve(anchor)); const load=spec=>import(pathToFileURL(req.resolve(spec)).href);
 
@@ -22,7 +22,7 @@ test('settings guard accepts normal model JSON and rejects expressions/prototype
   for(const id of ['llm-deepseek','llm-pi-ai','agent-default-model']) assert.doesNotThrow(()=>assertModelNamespace(id));
 });
 
-test('actual rc.5 ConfigEditor subclass activates actual Settings service without generic editor remotes',async()=>{
+test('actual rc.1 ConfigEditor subclass activates actual Settings service without generic editor remotes',async()=>{
   const root=await mkdtemp(join(tmpdir(),'dsh-repair-settings-test-'));
   process.env.DSH_REPAIR_PROFILE=root;
   const patch=join(root,'cordis.patch.yml');

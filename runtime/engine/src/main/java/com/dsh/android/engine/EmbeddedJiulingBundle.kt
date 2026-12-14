@@ -7,9 +7,9 @@ import java.security.MessageDigest
 
 /** The native launcher stages verified bytes only. It never reads or writes profile state. */
 internal object EmbeddedJiulingBundle {
-    const val version = "0.2.2-rc.5.1"
-    const val sha256 = "74d678880077ed8101068eb06d562ad0494d4a48ed5d7654f710d5767c5ff334"
-    private const val size = 409290L
+    const val version = "0.3.0-rc.2.1"
+    const val sha256 = "a50d0997fa703efebfd97346f17feb99a23d261531b761bdafa3e0e3ecb6689e"
+    private const val size = 441298L
     private const val asset = "jiuling-link-bundle.bin"
 
     fun stage(assets: AssetManager, dshHome: File): File {

@@ -50,7 +50,7 @@ try {
     for (const method of ['status','authorize','disconnect','validateUi','themeSnapshot','bindSession']) assert.ok(ctx.typert.local.get(`androidRescue/${method}`), `Host must export ${method}`);
     assert.equal((await ctx.androidRescue.status()).phase, 'disconnected');
     const roster=await ctx.agentPresets.list();
-    assert.deepEqual(roster.map(x=>x.id),['standard','ptc','minimal','cordis','repair']);
+    assert.deepEqual(roster.map(x=>x.id),['standard','chat','ptc','minimal','cordis','repair']);
     assert.deepEqual(roster.filter(x=>x.broken),[], 'every shipped and repair preset must mount without broken rows');
     assert.equal(roster.find(x=>x.id==='repair').name,'修复模式');
     const {presetDisplayText}=await load('@deepseek-ai/dsh-agent-preset-registry/display');
@@ -64,7 +64,7 @@ try {
     assert.equal(created.agentPreset,'repair','ordinary session creation must choose repair by default');
     assert.equal(presets.composedPreset(agent.ctx),'repair','a real fresh Agent must compose the requested repair preset');
     assert.ok(ctx.tools.get('status',agent),'repair capability must exist on the actual new Agent');
-    // Mount the actual rc.5 Client Gateway namespace (no DOM/React doubles).
+    // Mount the actual rc.1 Client Gateway namespace (no DOM/React doubles).
     const {Context}=await load('@deepseek-ai/cordis');
     const {default:TypertRegistry}=await load('@deepseek-ai/dsh-typert-registry');
     const clientGateway=await load('@deepseek-ai/dsh-api-gateway/client');
@@ -85,7 +85,7 @@ try {
       await client.plugin(clientGateway);
       const {remoteParameters}=await import(pathToFileURL(join(addon,'rescue-entry/index.js')).href);
       await client.remote.$mount({package:'@dsh-android/repair-profile',descriptors:['status','authorize','disconnect','validateUi','themeSnapshot','bindSession'].map(method=>({id:`@dsh-android/repair-profile#${method}`,service:'androidRescue',namespace:'androidRescue',method,parameters:remoteParameters(method),result:{mode:'src-json'},invocation:{kind:'direct'}}))});
-      assert.ok(client.get('remote.androidRescue'),'actual rc.5 Client must expose injected namespace');
+      assert.ok(client.get('remote.androidRescue'),'actual rc.1 Client must expose injected namespace');
       const {default:presetRemote}=await load('@deepseek-ai/dsh-agent-preset-registry/remote');
       await client.remote.$mount(presetRemote);
       const wireRoster=await client.remote.agentPresets.list();
@@ -105,7 +105,7 @@ try {
       assert.deepEqual(await client.remote.androidRescue.bindSession(created.sessionId),{ok:true,value:{bound:true}});
       assert.deepEqual(JSON.parse(await readFile(join(home,'evidence-route.json'),'utf8')),{binding:'12345678-1234-1234-1234-123456789abc',sessionId:created.sessionId});
     } finally {await client.fiber.dispose();}
-    console.log('REPAIR_PROFILE_SMOKE_OK',JSON.stringify({roster,createdPreset:created.agentPreset,tools:ctx.tools.definitions(agent).map(x=>x.name).sort(),clientRemote:'androidRescue/status+authorize+disconnect+validateUi+themeSnapshot+bindSession envelopes verified'}));
+    console.log('REPAIR_PROFILE_SMOKE_OK',JSON.stringify({roster,createdPreset:created.agentPreset,tools:ctx.tools.getAll(agent).map(x=>x.name).sort(),clientRemote:'androidRescue/status+authorize+disconnect+validateUi+themeSnapshot+bindSession envelopes verified'}));
   } finally { await ctx.fiber.dispose(); }
 } finally {
   assert.ok(resolve(home).startsWith(join(tmpdir(),'dsh-repair-profile-smoke-')));

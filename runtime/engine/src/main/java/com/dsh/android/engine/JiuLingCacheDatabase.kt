@@ -77,21 +77,22 @@ internal class JiuLingCacheDatabase(context: Context) : Closeable {
     fun perform(op: String, body: JSONObject, allowed: () -> Boolean): JSONObject {
         val p = JiuLingCacheProtocol
         val ns = p.namespace(body)
-        val nsTag = crypto.index("namespace", ns)
+        // Reads and exact deletes use the same scoped HMAC row ID as writes.
+        // Only writes and scope operations need the six secondary index tags.
+        val nsTag by lazy(LazyThreadSafetyMode.NONE) { crypto.index("namespace", ns) }
         val now = System.currentTimeMillis()
         return transaction(allowed) {
             db.delete("entries", "retain_until<=?", arrayOf(now.toString()))
             when (op) {
                 "get", "put", "delete" -> {
                     val selector = p.selector(body)
-                    val tags = tags(selector, nsTag)
                     when (op) {
-                        "get" -> get(tags, now)
+                        "get" -> get(rowId(selector), now)
                         "put" -> {
                             val spec = p.put(body)
-                            try { put(selector, tags, spec, now) } finally { spec.value.fill(0) }
+                            try { put(selector, tags(selector, nsTag), spec, now) } finally { spec.value.fill(0) }
                         }
-                        else -> deleted(db.delete("entries", "id=?", arrayOf(tags.id)))
+                        else -> deleted(db.delete("entries", "id=?", arrayOf(rowId(selector))))
                     }
                 }
                 "deleteScope" -> predicate(ns, nsTag, p.scope(body, false)).let {
@@ -120,9 +121,13 @@ internal class JiuLingCacheDatabase(context: Context) : Closeable {
     }
 
     private data class Tags(val id: String, val ns: String, val peer: String, val auth: String, val workspace: String?, val session: String?, val kind: String)
+    private fun rowId(s: JiuLingCacheProtocol.Selector): String {
+        val (peer, auth, ws, session) = s.scope
+        return crypto.index("row", s.namespace, s.kind, peer, auth, ws, session, s.key)
+    }
     private fun tags(s: JiuLingCacheProtocol.Selector, ns: String): Tags {
         val (peer, auth, ws, session) = s.scope
-        return Tags(crypto.index("row", s.namespace, s.kind, peer, auth, ws, session, s.key), ns,
+        return Tags(rowId(s), ns,
             crypto.index("peer", s.namespace, peer), crypto.index("auth", s.namespace, peer, auth),
             ws?.let { crypto.index("workspace", s.namespace, peer, it) },
             session?.let { crypto.index("session", s.namespace, peer, it) },
@@ -152,8 +157,8 @@ internal class JiuLingCacheDatabase(context: Context) : Closeable {
 
     private fun Cursor.header() = Header(getString(0), getLong(1), getLong(2), getLong(3), getLong(4), getLong(5), getLong(6))
 
-    private fun get(tags: Tags, now: Long): JSONObject {
-        val stored = db.rawQuery("SELECT $HEADER, value_blob FROM entries WHERE id=?", arrayOf(tags.id)).use {
+    private fun get(id: String, now: Long): JSONObject {
+        val stored = db.rawQuery("SELECT $HEADER, value_blob FROM entries WHERE id=?", arrayOf(id)).use {
             if (!it.moveToFirst()) null else it.header() to it.getBlob(7)
         }
         if (stored == null) return JSONObject().put("hit", false)
@@ -161,7 +166,7 @@ internal class JiuLingCacheDatabase(context: Context) : Closeable {
         val value = crypto.open(ciphertext, header.aad("value"))
         try {
             check(value.size.toLong() == header.bytes)
-            db.execSQL("UPDATE entries SET accessed=? WHERE id=?", arrayOf(nextSequence(), tags.id))
+            db.execSQL("UPDATE entries SET accessed=? WHERE id=?", arrayOf(nextSequence(), id))
             return JSONObject().put("hit", true).put("revision", header.revision)
                 .put("valueB64", Base64.getEncoder().encodeToString(value)).put("metadata", header.metadata(now))
         } finally { value.fill(0) }

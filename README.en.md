@@ -34,7 +34,7 @@ to narrow screens. You get **the same frontend as on desktop**, just in your poc
 
 | Layer | What is inside |
 |---|---|
-| Runtime | Termux bootstrap (bash / dpkg / apt + 64 `.so` files), official Termux arm64 node 26.4.0 |
+| Runtime | Termux bootstrap (bash / dpkg / apt + 64 `.so` files), official Termux arm64 node 26.14.0 |
 | Engine | DSH engine `node_modules`, unpacked into the app's private directory |
 | Native | Self-built `require-builtin`, `flock`, `node-pty`, plus link and sandbox shims |
 | Frontend | Official web GUI (`system` flavor uses the device WebView, `gecko` bundles GeckoView) |

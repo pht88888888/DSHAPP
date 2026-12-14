@@ -14,8 +14,7 @@
 
   ## 配色
 
-  与启动层（boot_background.xml，深蓝夜色 #0F1115 系）同族，所以从启动层
-  或崩溃浮层跳进来时不会出现色相跳变。
+  日志页与崩溃浮层共用深色基调，独立于主界面的晚笺启动层。
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"

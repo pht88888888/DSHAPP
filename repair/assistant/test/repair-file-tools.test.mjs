@@ -11,7 +11,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const digest = 'a'.repeat(64);
 const path = 'app/files/engine/node_modules/@deepseek-ai/dsh-app-boot/lib/index.js';
 const anchor = process.env.DSH_ENGINE_PACKAGE;
-assert.ok(anchor, 'DSH_ENGINE_PACKAGE must identify the actual APK rc.5 engine; no fake fallback');
+assert.ok(anchor, 'DSH_ENGINE_PACKAGE must identify the actual APK rc.1 engine; no fake fallback');
 const engineRequire = createRequire(resolve(anchor));
 
 // A transport responder, not an Android/native broker transaction implementation.
@@ -99,7 +99,7 @@ test('operation-specific candidates require exact hashes, valid permission bits 
   }
 });
 
-test('real rc.5 app-boot larger than 128KiB uses full hash with bounded reads and tiny byte patch', async () => {
+test('real rc.1 app-boot larger than 128KiB uses full hash with bounded reads and tiny byte patch', async () => {
   const original = await readFile(engineRequire.resolve('@deepseek-ai/dsh-app-boot'));
   assert.ok(original.length >= 227100,`actual dependency must exceed the reported 227100B: ${original.length}`);
   const fullHash = sha(original);

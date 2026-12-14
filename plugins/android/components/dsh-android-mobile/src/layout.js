@@ -15,13 +15,13 @@ export function createMobileLayout() {
   const mpDialogBack = new WeakMap();
   const { setupSettingsDialog } = createSettingsNavigation(mpIsMobile, mpDialogBack);
   const { mpInstallAliasBridge, mpTeardownAliasBridge } = createAliasBridge();
-  const { setupComposerKeyboardGuard, setupTriggerMenuAutoDismiss, setupKeepFocusGuard } = createKeyboardGuards(mpIsMobile, mpSessionsOf, () => mpCtx?.get("inputTriggers"));
+  const { setupComposerKeyboardGuard, setupTriggerMenuAutoDismiss, setupKeepFocusGuard, mpTriggerController } = createKeyboardGuards(mpIsMobile, mpSessionsOf, () => mpCtx?.get("inputTriggers"));
   const setupEnterAsNewline = createEnterAsNewline(mpIsMobile);
   const setupCaretFix = createCaretFix(mpIsMobile);
   const setupPlainKeyboardForCredentials = createCredentialKeyboard(mpIsMobile);
   const { mpPatchTrajectoryTiming } = createTrajectoryTiming(mpIsMobile, mpSessionsOf);
   const { mpSyncMobileAttr, mpBuildShell, mpSyncDrawer, mpAnchorBurger, bindTitleRename, mpEnsureRefreshItem, mpEnsureGuideScroll, mpEnsureWorkspaceExpanded, mpBindSessionOverflow, mpOpenDrawer, mpCloseDrawer, disposeShell } = createMobileShell({
-    mpIsMobile, mpDialogBack, mpInstallAliasBridge, mpTeardownAliasBridge, mpSessionsOf, showRenameDialog,
+    mpIsMobile, mpDialogBack, mpTriggerController, mpInstallAliasBridge, mpTeardownAliasBridge, mpSessionsOf, showRenameDialog,
     layoutOf: () => mpCtx?.get("layout"), sidebarRightOf: () => mpCtx?.get("sidebarRight"),
     uiSessionOf: () => mpCtx?.get("uiSession"), slotsOf: () => mpCtx?.get("slots"), configFormsOf: () => mpCtx?.get("configForms"),
   });
@@ -157,7 +157,7 @@ export function createMobileLayout() {
   // ── 5. 审批自动上浮到输入框上方 ──
   let lastApprovalCount = -1;
   function watchApproval() {
-  	if (!mpIsMobile()) return; // 修复 40：仅移动端；桌面端完全走官方
+  	if (!active || !mpIsMobile()) return; // 修复 40：仅移动端；桌面端完全走官方
   	const badge = document.querySelector("[data-cordis-approval-badge]");
   	if (!badge) return;
   	const count = parseInt(badge.getAttribute("data-cordis-approval-badge") || "0", 10);
@@ -243,6 +243,17 @@ export function createMobileLayout() {
   			if (window.visualViewport) window.visualViewport.addEventListener("resize", mpInvalidateViewport, { passive: true });
   		} catch (e) { /* 忽略 */ }
   	}
+  	function mpUnhookViewport() {
+  		if (!mpViewportHooked) return;
+  		mpViewportHooked = false;
+  		try { window.removeEventListener("resize", mpInvalidateViewport); } catch (e) { /* 忽略 */ }
+  		try { window.removeEventListener("orientationchange", mpInvalidateViewport); } catch (e) { /* 忽略 */ }
+  		try {
+  			if (window.visualViewport) window.visualViewport.removeEventListener("resize", mpInvalidateViewport);
+  		} catch (e) { /* 忽略 */ }
+  		mpViewportW = -1;
+  		mpMobileCache = -1;
+  	}
   	function mpIsNarrow() { mpHookViewport(); return mpViewportWidth() < MP_NARROW; }
 
   	// ══ 修复 40：移动端模式总开关 ══
@@ -276,6 +287,7 @@ export function createMobileLayout() {
   	 * 另外每帧开头兜底失效一次 —— 保证「同一帧内恒定、跨帧必然重算」。
   	 * 这样即使上面某个事件没打进来，最坏也只多算一次/帧，不会长期读错。 */
   	var mpMobileCache = -1;
+  	var mpMobileCacheRaf = 0;
   	function mpIsMobile() {
   		if (mpMobileCache >= 0) return mpMobileCache === 1;
   		const on = mpIsNarrow() && !mpIsPointerDesktop();
@@ -285,7 +297,11 @@ export function createMobileLayout() {
   	}
   	function mpScheduleMobileCacheReset() {
   		try {
-  			requestAnimationFrame(() => { mpMobileCache = -1; });
+  			if (mpMobileCacheRaf) return;
+  			mpMobileCacheRaf = requestAnimationFrame(() => {
+  				mpMobileCacheRaf = 0;
+  				mpMobileCache = -1;
+  			});
   		} catch (e) { mpMobileCache = -1; }
   	}
 
@@ -874,6 +890,7 @@ export function createMobileLayout() {
   };
 
   function apply(ctx) {
+  	active = true;
   	/*
   	 * 启动自报：真机日志里必须能看到这一行。
   	 *
@@ -1010,6 +1027,11 @@ export function createMobileLayout() {
 
   	return () => {
   		active = false;
+  		mpUnhookViewport();
+  		if (mpMobileCacheRaf) {
+  			cancelAnimationFrame(mpMobileCacheRaf);
+  			mpMobileCacheRaf = 0;
+  		}
   		clearTimeout(probeTimer);
   		clearTimeout(moTimer);
   		disposeLongPress();

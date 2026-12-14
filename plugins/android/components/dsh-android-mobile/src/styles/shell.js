@@ -112,6 +112,16 @@ export const CSS = `/* ══ 修复 34：轨迹页详情面板底部被输入�
   top: max(50%, 20px) !important;
   transform: translateY(-50%) !important;
 }
+/* 保留左侧官方抽屉按钮；轨迹页利用居中标题左侧的留白。 */
+[data-mobile] [data-mp-trace-back] {
+  position: absolute; left: 46px; top: 50%; transform: translateY(-50%);
+  pointer-events: auto; z-index: 1; display: inline-flex; align-items: center;
+  justify-content: center; gap: 3px; min-width: 40px; height: 40px; padding: 0 5px;
+  font: inherit; font-size: 13px; color: inherit; border: 0; background: transparent;
+  border-radius: 10px; white-space: nowrap;
+}
+[data-mobile] [data-mp-trace-back]:active { background: rgba(127,127,127,.12); }
+@media (max-width: 319px) { [data-mobile] [data-mp-trace-back] { font-size: 0; gap: 0; } }
 /* 修复 57：回到 flex 流内（原先 absolute + right:44px 是重叠的根因）。 */
 [data-mobile] .wSkVaW_headerUtilities {
   position: static !important;

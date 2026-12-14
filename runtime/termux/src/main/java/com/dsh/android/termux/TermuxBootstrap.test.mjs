@@ -68,6 +68,7 @@ const cases = [
   ['node-repair', 'corrupt cached Node is reinstalled and repair semantics are preserved'],
   ['node-failed', 'failed Node validation never creates an installed marker'],
   ['node-missing', 'absent prefix does not open the Node asset'],
+  ['node-links', 'LINKS.txt accepts RC1 prefix-relative and legacy basename targets without leaving the prefix'],
   ['mirrors', 'custom apt source survives mirror application and shell environment stays stable'],
   ['mirror-cache', 'fresh explicit probe cache does not execute a probe'],
   ['layout', 'prefix aliases preserve real files and dpkg layout points to the prefix'],
@@ -97,8 +98,8 @@ import kotlinx.coroutines.runBlocking
 
 private const val OLD = "/data/data/com.termux/files"
 private const val NEW = "/data/data/com.dsh.androie/"
-private const val MARKER = ".node_runtime_26.4.0-2"
-private val GOOD_NODE = "#!/bin/sh\nprintf 'v26.4.0\\n'\n".toByteArray()
+private const val MARKER = ".node_runtime_26.14.0-2"
+private val GOOD_NODE = "#!/bin/sh\nprintf 'v26.14.0\\n'\n".toByteArray()
 
 private fun zip(vararg entries: Pair<String, ByteArray>): ByteArray {
     val output = ByteArrayOutputStream()
@@ -196,6 +197,46 @@ fun main(args: Array<String>) {
                     check(!Files.isSymbolicLink(File(prefix, "lib/broken.so").toPath()))
                     check(File(prefix, "bin").listFiles()!!.none { it.name.endsWith(".part") })
                 }
+            }
+            "node-links" -> {
+                // 真实 26.14.0-2 资产的 LINKS.txt：链接列和目标列都是 prefix-relative
+                // （真机失败的就是这种）。旧包资产的目标列是 link 父目录相对的裸
+                // basename。两种格式都必须建出**能解析**的软链。
+                val escapeTarget = put(prefix.parentFile, "outside/escape", byteArrayOf(9))
+                val archive = zip(
+                    "bin/node" to GOOD_NODE,
+                    "lib/libicui18n.so.79.1" to byteArrayOf(1),
+                    "lib/libz.so.1.4" to byteArrayOf(2),
+                    "lib/libx.so.1" to byteArrayOf(3),
+                    "LINKS.txt" to (
+                        "lib/libicui18n.so.79 lib/libicui18n.so.79.1\n" +
+                            "lib/libz.so.1 libz.so.1.4\n" +
+                            "lib/libx.so libx.so.1\n" +
+                            "lib/broken.so lib/missing.so.1\n" +
+                            "lib/legacy-broken.so missing.so.1\n" +
+                            "lib/escape.so ../outside/escape\n"
+                        ).toByteArray()
+                )
+                check(TermuxNodeRuntime(prefix, { ByteArrayInputStream(archive) }, {}).installLocked())
+                // 新格式（RC1 真机那条）：软链文本必须相对 link 父目录，
+                // 写成 lib/libicui18n.so.79.1 会被拼成 lib/lib/lib… 而断链。
+                val icu = File(prefix, "lib/libicui18n.so.79")
+                check(Files.isSymbolicLink(icu.toPath()))
+                check(Files.readSymbolicLink(icu.toPath()).toString() == "libicui18n.so.79.1")
+                check(icu.readBytes().contentEquals(byteArrayOf(1)))
+                check(icu.canonicalFile == File(prefix, "lib/libicui18n.so.79.1").canonicalFile)
+                // 旧 basename 格式不能被新格式的解析顺序打断。
+                val zlib = File(prefix, "lib/libz.so.1")
+                check(Files.readSymbolicLink(zlib.toPath()).toString() == "libz.so.1.4")
+                check(zlib.readBytes().contentEquals(byteArrayOf(2)))
+                val libx = File(prefix, "lib/libx.so")
+                check(Files.readSymbolicLink(libx.toPath()).toString() == "libx.so.1")
+                check(libx.readBytes().contentEquals(byteArrayOf(3)))
+                // 断链（两种格式各一条）与越界目标都不建软链。
+                check(!Files.isSymbolicLink(File(prefix, "lib/broken.so").toPath()))
+                check(!Files.isSymbolicLink(File(prefix, "lib/legacy-broken.so").toPath()))
+                check(!Files.isSymbolicLink(File(prefix, "lib/escape.so").toPath()))
+                check(escapeTarget.readBytes().contentEquals(byteArrayOf(9)))
             }
             "mirrors", "mirror-cache" -> {
                 if (args.single() == "mirror-cache") {

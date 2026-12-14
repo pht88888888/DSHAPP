@@ -54,4 +54,4 @@ Refresh only after reviewing the new official version and contract changes. The
 manifest diff exposes each source/package/license hash; tests never refresh files.
 Review the shipped zod version and deliberately update the exact test dependency
 and lock if needed, then run L0 and L1. The current baseline for both inputs is
-DSH 0.2.2-rc.5 with zod 4.6.6; the test runtime is pinned to the shipped zod version.
+DSH 0.3.0-rc.2 with zod 4.6.6; the test runtime is pinned to the shipped zod version.

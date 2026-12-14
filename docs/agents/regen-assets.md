@@ -66,7 +66,7 @@ keyinject 已退休，由 gateway 路径替代；安装器只清旧库。它不�
 
 ## 裁剪以缩小 APK
 
-[`tools/trim-runtime-assets.mjs`](../../tools/trim-runtime-assets.mjs) 把两个大资产里 Android 运行时不读取的文件删掉后重打包，`engine.bin` 60.3 → 32.9 MB、`bootstrap-aarch64.zip` 23.1 → 20.5 MB，两个 APK 各减约 30 MB。删的都是死文件：sourcemap、`.d.ts`、包内测试与文档、Windows 的 `.pdb`、win32/darwin 的预编译产物、只能在 x64 上跑的 rg。唯一软损失是 bootstrap 的 `include/`（应用内编译原生模块要的头文件），`apt install` 可补。
+[`tools/trim-runtime-assets.mjs`](../../tools/trim-runtime-assets.mjs) 裁掉 sourcemap、`.d.ts`、包内测试、Windows 的 `.pdb` 和非目标平台预编译产物。不能批量删除 `docs/` 或 Markdown：内置插件的 `locale/*.json` 可通过 `meta.detail` 声明运行时详情文件，文内相对图片路径以该文件目录为基准。裁剪输出和运行资产锁均检查这些引用；即使插件默认停用也必须保留。唯一软损失是 bootstrap 的 `include/`（应用内编译原生模块要的头文件），`apt install` 可补。
 
 ```bash
 node tools/trim-runtime-assets.mjs --check   # 只报告
@@ -77,7 +77,7 @@ node tools/trim-runtime-assets.mjs           # 就地重写
 
 1. `catalogs/runtime-assets.lock.json` 的 `bytes` / `sha256`（`tools/check-runtime-assets.mjs` 逐字节校验）。
 2. `catalogs/native-recipes.lock.json` 里 `engine`、`termux-bootstrap` 的 `observedArtifactSha256`；裁剪后的制品是**派生**而非上游原样，来源缺口说明里要保留这条。
-3. `MainActivity` 的 `assetStamp`：`.stamp` 命中会让设备继续用旧解包树，包变小却不生效。
+3. 按[资产版本戳](asset-stamps.md)同步 `MainActivity` 和 `RepairValidationService` 的 `assetStamp`；引擎变化须重建 `webview-compat.zip` 并同步其运行资产锁。
 
 **归档格式是硬要求**：`engine.bin` 必须是 POSIX **ustar**。设备侧 `TarGz.kt` 是手写解析器，只认 name(100)+prefix(155) 和 `typeFlag` 的 `0`/`5`；GNU 格式用 `L` 长名条目代替 prefix，真机解包会静默丢一半条目，症状是引擎报 `Cannot find module '@deepseek-ai/dsh-app-boot'`，而本机 `tar -tzf` 一切正常。脚本内置了按设备规则复解析的自检，改脚本时别绕过它。
 

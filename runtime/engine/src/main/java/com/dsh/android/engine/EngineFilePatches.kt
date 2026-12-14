@@ -117,6 +117,31 @@ internal object EngineFilePatches {
         }
         if (source.contains(inline)) return null
 
+        // RC1 centralizes the supported media types in an allowlist and reuses
+        // a strict encoder before sending. Preserve that contract, adding only
+        // Android's common image/jpg alias and canonicalizing it to image/jpeg.
+        // The engine tarball is minified while the WebView compatibility overlay
+        // keeps this block formatted, so match structural anchors rather than bytes.
+        val typesOriginal = Regex("const\\s+IMAGE_MEDIA_TYPES\\s*=\\s*\\[`image/png`,\\s*`image/jpeg`,\\s*`image/webp`,\\s*`image/gif`\\];")
+        val typesPatched = Regex("const\\s+IMAGE_MEDIA_TYPES\\s*=\\s*\\[`image/png`,\\s*`image/jpeg`,\\s*`image/webp`,\\s*`image/gif`,\\s*`image/jpg`\\];")
+        val originalTypeLists = typesOriginal.findAll(source).toList()
+        val patchedTypeLists = typesPatched.findAll(source).toList()
+        val encoderStart = source.indexOf("function imageMediaType(value)")
+        val encoderEnd = if (encoderStart >= 0) source.indexOf("function isImageMediaType(value)", encoderStart) else -1
+        if (encoderStart >= 0 && encoderEnd > encoderStart) {
+            val encoderBlock = source.substring(encoderStart, encoderEnd)
+            val aliasCase = "case`image/jpg`:return`image/jpeg`;"
+            val alreadyPatched = encoderBlock.contains(aliasCase)
+            if (patchedTypeLists.size == 1 && alreadyPatched) return source
+            if (patchedTypeLists.isNotEmpty() || alreadyPatched) return null
+            if (originalTypeLists.size != 1 || hits(encoderBlock, "default:") != 1
+                || !encoderBlock.contains("UnsupportedImageMediaTypeError(value)")) return null
+            var patched = source.replaceRange(encoderStart, encoderEnd, encoderBlock.replace("default:", "$aliasCase\ndefault:"))
+            val typeList = typesOriginal.find(patched) ?: return null
+            patched = patched.replaceRange(typeList.range, typeList.value.dropLast(2) + ",`image/jpg`];")
+            return patched
+        }
+
         val compatGuard = "return value === `image/png` || value === `image/jpeg` || value === `image/webp` || value === `image/gif`;"
         val exact = lines.indices.filter { lines[it].trim() == edit.before.trim() || lines[it].trim() == compatGuard }
         val matching = if (exact.isNotEmpty()) exact else lines.indices.filter {

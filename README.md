@@ -33,7 +33,7 @@ APK 内置 Termux 环境跑一个 Node，Node 上跑 DSH 引擎，再用 WebView
 
 | 层 | 里面是什么 |
 |---|---|
-| 运行时 | Termux bootstrap（bash / dpkg / apt + 64 个 `.so`）、Termux 官方 arm64 node 26.4.0 |
+| 运行时 | Termux bootstrap（bash / dpkg / apt + 64 个 `.so`）、Termux 官方 arm64 node 26.14.0 |
 | 引擎 | DSH 引擎 `node_modules` 完整解包到应用私有目录 |
 | 原生层 | 自编译的 `require-builtin`、`flock`、`node-pty`，link 与沙箱适配库 |
 | 前端 | 官方 Web GUI（`system` 版用系统 WebView，`gecko` 版内置 GeckoView） |

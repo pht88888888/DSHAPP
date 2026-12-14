@@ -41,12 +41,13 @@ fun main(args:Array<String>) {
  if(args[1]=="compat") {
   val image=EngineFilePatches.registry.single{it.id=="image-mime"}.targets.single().path
   val file=File(root,image)
-  checkThat(!file.readText().contains("return value.startsWith(\\\"image/\\\")"),"compat unexpectedly retained earlier image patch")
+   checkThat(!file.readText().contains("image/jpg"),"compat unexpectedly retained earlier RC1 image alias patch")
   val result=apply("image-mime")
   println("compat image-mime "+result.status+" "+result.targets+" "+result.detail)
   checkThat(result.status==EngineFilePatches.Status.APPLIED,"image patch cannot match transformed compat client: "+result)
   val after=file.readText()
-  checkThat(after.contains("return value.startsWith(\\\"image/\\\")"),"image patch body missing after compat")
+   checkThat(after.contains("image/jpg"),"RC1 image allowlist alias missing after compat")
+   checkThat(after.contains("case"+96.toChar()+"image/jpg"+96.toChar()+":return"+96.toChar()+"image/jpeg"+96.toChar()+";"),"RC1 image alias canonicalization missing after compat")
   checkThat(apply("image-mime").status==EngineFilePatches.Status.ALREADY,"compat image patch not idempotent")
   checkThat(file.readText()==after,"compat second apply changed bytes")
  } else if(args[1]=="official") {

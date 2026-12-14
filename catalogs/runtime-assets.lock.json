@@ -24,11 +24,11 @@
       "id": "node",
       "path": "app/src/main/assets/node-runtime.bin",
       "apkEntry": "assets/node-runtime.bin",
-      "bytes": 31630920,
-      "sha256": "ba16f7f4d0cc0b0272700effe06dc0d3682206afe1b54af75ca530a3e5c0d3bf",
+      "bytes": 35079786,
+      "sha256": "41e3c3a18ef7e79f9806237b317476934c7f14055ae0ee6dcaf727a6a2b55f35",
       "source": {
         "location": "https://github.com/termux/termux-packages",
-        "version": "26.4.0-2",
+        "version": "26.14.0-2",
         "upstreamIntegrity": null,
         "licenseStatus": "recorded-in-archive-or-source; full transitive inventory pending"
       },
@@ -42,17 +42,17 @@
       "id": "engine",
       "path": "app/src/main/assets/engine.bin",
       "apkEntry": "assets/engine.bin",
-      "bytes": 53412177,
-      "sha256": "22cba4163aaac310fc679c26c40ce5bc1688ed0d87f5ac85fa34aeedab6d13ca",
+      "bytes": 54688501,
+      "sha256": "e4f891853d1ab1873e20fbd4c17507788a0454dc4264b178d1e3f2e62649977e",
       "source": {
-        "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.2.2-rc.5.tgz",
-        "version": "0.2.2-rc.5",
-        "upstreamIntegrity": "sha512-cNbp12tLYLUTXaVli7zwwMjzmmEVCD1PRldg4oKtXM4+lFYckcaliMS2PU/FoThB4iAN/fKOSID0nrtRZU4Gjw==",
+        "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.2.tgz",
+        "version": "0.3.0-rc.2",
+        "upstreamIntegrity": "sha512-BJ0uIr5IzKTt3ngON6wwzl1SNTTmU4PMFmPO3lpaxOGgfk7Mrk765Xie+Wptmm7lK9wWVs004+iVaTmuPkAM/A==",
         "licenseStatus": "recorded-in-archive-or-source; full transitive inventory pending"
       },
       "build": {
         "status": "external-recipe",
-        "note": "Derived Android USTAR archive from a hoisted pnpm 12.21.0 production install (scripts and optional packages disabled). Full staging recipe and transitive inventory are not yet tracked.",
+        "note": "DSH RC2 USTAR with Jiuling Link native-shell/apply.mjs (27 overlays) on base sha256 724fc757cb07a470d78058532517f9bdf7c7233955872215a41031766aa7f306; transitive staging recipe external. Restored declared locale detail documents and adjacent images from integrity-verified matching npm packages. Remote workspace rows use native status dots and visible-session read receipts.",
         "abi": null
       }
     },
@@ -258,8 +258,8 @@
       "id": "webview-compat",
       "path": "app/src/main/assets/webview-compat.zip",
       "apkEntry": "assets/webview-compat.zip",
-      "bytes": 8197150,
-      "sha256": "f34aacc8bfe7433738f34341ff456b53a51b2f5b08c46346745cf5cec4d5cf4b",
+      "bytes": 9590395,
+      "sha256": "79b1943df1c92e598cca0b484c01501d9761e54b8842543cbbcd0d2bd5859034",
       "source": {
         "location": "tools/build-webview-compat.mjs",
         "version": null,
@@ -268,7 +268,7 @@
       },
       "build": {
         "status": "source-recipe",
-        "note": "Chrome73 official-engine compatibility; current engine archive hash is locked separately.",
+        "note": "RC2 official-engine compatibility overlay (compat v63); current engine archive hash is locked separately.",
         "abi": null
       }
     },
@@ -276,29 +276,29 @@
       "id": "jiuling-link-bundle",
       "path": "app/src/main/assets/jiuling-link-bundle.bin",
       "apkEntry": "assets/jiuling-link-bundle.bin",
-      "bytes": 409290,
-      "sha256": "74d678880077ed8101068eb06d562ad0494d4a48ed5d7654f710d5767c5ff334",
+      "bytes": 441298,
+      "sha256": "a50d0997fa703efebfd97346f17feb99a23d261531b761bdafa3e0e3ecb6689e",
       "source": {
         "name": "dsh-jiuling-link",
-        "version": "0.2.2-rc.5.1"
+        "version": "0.3.0-rc.2.1"
       }
     },
     {
       "id": "jiuling-link-zip",
       "path": "app/src/main/assets/jiuling-link.zip",
       "apkEntry": "assets/jiuling-link.zip",
-      "bytes": 1856225,
-      "sha256": "857e166461247dc876819822be0d1691eed9ba9cb95c85b0012fd778040241ac",
+      "bytes": 2052233,
+      "sha256": "e8b00f73141a94df681364e6bff0c3eb8cfa9b0b7b4c15f0b95a1c52768663b5",
       "source": {
         "kind": "npm-tarball",
         "name": "dsh-jiuling-link",
-        "version": "0.2.1-rc.24",
-        "sha256": "d28cea775e4e4b459171912dea3a30b10efa6a8868a9bf89f8bc439e10933056",
-        "bytes": 342826
+        "version": "0.3.0-rc.2.1",
+        "sha256": "a50d0997fa703efebfd97346f17feb99a23d261531b761bdafa3e0e3ecb6689e",
+        "bytes": 441298
       },
       "build": {
         "status": "source-recipe",
-        "note": "node tools/build-jiuling-builtin.mjs build --bundle <dsh-jiuling-link-0.2.1-rc.24.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
+        "note": "node tools/build-jiuling-builtin.mjs build --bundle <dsh-jiuling-link-0.3.0-rc.2.1.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
         "abi": null
       }
     },
@@ -306,14 +306,14 @@
       "id": "jiuling-link-manifest",
       "path": "app/src/main/assets/jiuling-link.manifest.json",
       "apkEntry": "assets/jiuling-link.manifest.json",
-      "bytes": 10951,
-      "sha256": "352235ddc1686b412eb35f39c90932f3dd81189e641039a9722c85a5d4bc44bb",
+      "bytes": 11410,
+      "sha256": "7171f93490c9697d3d1e3f206d9fe7fbe2e0f3f9b2c96af74db59ad7a6be09e2",
       "source": {
         "kind": "npm-tarball",
         "name": "dsh-jiuling-link",
-        "version": "0.2.1-rc.24",
-        "sha256": "d28cea775e4e4b459171912dea3a30b10efa6a8868a9bf89f8bc439e10933056",
-        "bytes": 342826
+        "version": "0.3.0-rc.2.1",
+        "sha256": "a50d0997fa703efebfd97346f17feb99a23d261531b761bdafa3e0e3ecb6689e",
+        "bytes": 441298
       },
       "build": {
         "status": "source-recipe",

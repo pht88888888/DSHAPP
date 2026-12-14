@@ -125,6 +125,7 @@
 
         <activity
             android:name="com.dsh.android.ui.MainActivity"
+            android:theme="@style/Theme.DSH.Wanjian"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode"
             android:launchMode="singleTask"

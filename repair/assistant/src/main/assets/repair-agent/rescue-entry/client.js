@@ -43,7 +43,7 @@ window.__ModuleLoader__.load({
     }
     const showFeedback = (message, requested, phase) => !!message && (message !== requested || ['checking', 'authorizing', 'connecting'].includes(phase));
     return { startRepairSession, showFeedback, inject: ['remote'], async apply(ctx) {
-      // rc.5 requires explicit Client selection of each Host Remote contribution.
+      // rc.1 requires explicit Client selection of each Host Remote contribution.
       // There are no parameters; the native target and authority remain Host-owned.
       await ctx.remote.$mount({
         package: '@dsh-android/repair-profile',
@@ -170,7 +170,7 @@ window.__ModuleLoader__.load({
               h('div',{style:{background:'var(--dsw-alias-bg-layer-1)',padding:'20px',borderRadius:'12px',maxWidth:'760px',width:'100%',maxHeight:'90vh',overflow:'auto'},onClick:event=>event.stopPropagation()},
                 h('button',{type:'button',onClick:()=>setExpanded(false),style:{float:'right',minHeight:'40px',color:'var(--dsw-alias-label-primary)',background:'var(--dsw-alias-bg-layer-2)',border:'1px solid var(--dsw-alias-border-l3)'}},'关闭'), detail)),document.body) : null);
         }
-        // rc.5's blank-session landing row places hero.options after the workspace/preset,
+        // rc.1 blank-session landing row places hero.options after the workspace/preset,
         // right-aligned by the official shell. Keep the active-session header entry too.
         for (const name of ['conversation.hero.options', 'conversation.session.header.utilities']) {
           scope.slots.inject(name, () => scope.slots.register({name,id:'dsh-android-rescue-state',order:80}, () => h(Rescue,{compact:true})));

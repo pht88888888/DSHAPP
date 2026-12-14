@@ -71,6 +71,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.dsh.android.backup.BackupDialog
 import com.dsh.android.databinding.ActivityMainBinding
+import com.dsh.android.databinding.BootToolsBinding
+import com.dsh.android.ui.BootOverlayPresenter.Motion
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.dsh.android.log.BootState
 import com.dsh.android.log.VersionInfo
 import com.dsh.android.log.CrashRecorder
@@ -126,6 +130,7 @@ import com.dsh.android.engine.EngineStatus
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private var toolsDialog: BottomSheetDialog? = null
     private lateinit var engine: EngineManager
     private var repairAssistant: com.dsh.android.repair.RepairAssistantHost? = null
     private var repairPermit: com.dsh.android.repair.RepairRuntimeGate.Permit? = null
@@ -152,7 +157,7 @@ class MainActivity : AppCompatActivity() {
     private var engineBoot: Job? = null
 
     /** 资产版本戳：改了引擎内容就改这里，App 会重新解包（`-2`：engine.bin/bootstrap 经 trim-runtime-assets 裁剪）。 */
-    private val assetStamp = "0.2.2-rc.5-native-22cba4163aaac310"
+    private val assetStamp = "0.3.0-rc.2-native-e4f891853d1ab18"
 
     /**
      * 原生上传兜底通道。
@@ -335,7 +340,7 @@ class MainActivity : AppCompatActivity() {
         webError = ""
         engine.resetUiStage()
         host.resetFirstFrame()
-        showOverlay("正在加载界面…", hint = "渲染 Web GUI")
+        showOverlay(getString(R.string.boot_preparing), motion = Motion.Think)
         bootOverlay.arm()
         if (reload) host.reload() else host.loadUrl(url)
     }
@@ -405,6 +410,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showRepairFence() {
+        toolsDialog?.dismiss()
         setContentView(android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL; setPadding(32, 64, 32, 32)
             addView(android.widget.TextView(this@MainActivity).apply {
@@ -421,6 +427,45 @@ class MainActivity : AppCompatActivity() {
             } })
             addView(android.widget.Button(this@MainActivity).apply { text = "关闭"; setOnClickListener { finishAndRemoveTask() } })
         })
+    }
+
+    /** The sheet is independent of the Web host and stays usable if a first frame arrives mid-tap. */
+    private fun openBootTools() {
+        if (isFinishing || isDestroyed || toolsDialog != null) return
+        val sheet = BottomSheetDialog(this)
+        val tools = BootToolsBinding.inflate(layoutInflater)
+        sheet.setContentView(tools.root)
+        sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        sheet.setOnDismissListener { if (toolsDialog === sheet) toolsDialog = null }
+        tools.closeTools.setOnClickListener { sheet.dismiss() }
+        tools.overlayLogs.setOnClickListener {
+            sheet.dismiss()
+            openLogViewer("overlay")
+        }
+        tools.overlayRepair.setOnClickListener {
+            sheet.dismiss()
+            repairAssistant?.let { it.open(); return@setOnClickListener }
+            @Suppress("DEPRECATION")
+            startActivityForResult(
+                Intent().setClassName(packageName, com.dsh.android.repair.contract.RepairProtocol.AUTH_ACTIVITY), 0,
+            )
+        }
+        tools.overlayExport.setOnClickListener {
+            sheet.dismiss()
+            BackupDialog.showExport(this) { file ->
+                Toast.makeText(this, BackupDialog.exportResultText(this, file), Toast.LENGTH_LONG).show()
+            }
+        }
+        tools.overlayImport.setOnClickListener {
+            sheet.dismiss()
+            BackupDialog.showImport(this) { result ->
+                Toast.makeText(this, BackupDialog.importResultText(this, result), Toast.LENGTH_LONG).show()
+            }
+        }
+        toolsDialog = sheet
+        sheet.show()
     }
 
     private fun initializeMainUi() {
@@ -456,37 +501,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         binding.overlayShowPage.setOnClickListener { hideOverlay() }
-        // 启动层上的日志入口 —— **任何状态都可用**（见布局里的说明）。
-        // ⚠️ 同样要拦冒泡：不拦的话点它会先触发 overlay 自己的「点一下收起浮层」，
-        //   于是启动层被收掉、白屏露出来，而日志界面还没打开。
-        binding.overlayLogs.setOnClickListener { openLogViewer("overlay") }
-        binding.overlayRepair.setOnClickListener {
-            repairAssistant?.let { it.open(); return@setOnClickListener }
-            @Suppress("DEPRECATION")
-            startActivityForResult(
-                Intent().setClassName(packageName, com.dsh.android.repair.contract.RepairProtocol.AUTH_ACTIVITY),
-                0,
-            )
-        }
-
-        // 导出 / 导入数据 —— 与「查看日志」同一套兜底理由，但更要紧：
-        // 引擎挂了、Web GUI 打不开时，设置页进不去，而卸载重装会清掉整个
-        // 私有目录。这两个是**唯一**不丢数据的自救路径。
-        //
-        // ⚠️ 同样不拦冒泡：Dialog 自己会消费触摸，不会落到 overlay 上。
-        //   但两者都刻意**不依赖引擎**（纯 Kotlin 文件操作，见 UserDataExporter），
-        //   所以引擎起没起来都能用。
-        binding.overlayExport.setOnClickListener {
-            BackupDialog.showExport(this) { file ->
-                // ⚠️ LENGTH_LONG：路径很长，SHORT 会让用户来不及看
-                Toast.makeText(this, BackupDialog.exportResultText(this, file), Toast.LENGTH_LONG).show()
-            }
-        }
-        binding.overlayImport.setOnClickListener {
-            BackupDialog.showImport(this) { result ->
-                Toast.makeText(this, BackupDialog.importResultText(this, result), Toast.LENGTH_LONG).show()
-            }
-        }
+        binding.overlayTools.setOnClickListener { openBootTools() }
 
         // ⚠️ 启动层上的「AI 浏览器」按钮**已删除**（0.4.1 正式版）。
         //   它原本只是侧栏入口跑通前的临时测试入口，样式与其它三个 chip 不齐
@@ -2213,7 +2228,7 @@ class MainActivity : AppCompatActivity() {
      * **两条栏是分开决定的**：各自「有钦定色就用钦定色，没有就跟随页面底色」。
      * 所以「只改状态栏、底部继续跟主题」这种组合是天然支持的，不需要额外的开关。
      *
-     * ⚠️ **必须在启动层收起之后才调用**：启动页是深色的（`#0B0E18`），
+     * ⚠️ **必须在启动层收起之后才调用**：启动页有自己的天空与纸面配色，
      *   引擎起来之前就把系统栏刷成白色，会在顶部露一条白边（比黑边更刺眼）。
      *   所以 `applyPageBackground` 里用 `overlayDismissed` 拦一道。
      * ⚠️ 底色浅时**必须**把图标切成深色：状态栏图标默认是浅色，白底上会看不见。
@@ -2249,7 +2264,7 @@ class MainActivity : AppCompatActivity() {
         //   把守卫放在这一层，就不必在三个调用点各写一遍 —— 少写一处就是
         //   "全面屏开着，但顶上突然冒出一条红色"这种间歇性现象。
         if (fullscreenApplied) return
-        // 两条都无从决定（既没钦定、页面也还没上报）⇒ 保持 themes.xml 里的深色不动
+        // 两条都无从决定（既没钦定、页面也还没上报）⇒ 保持当前栏色不动
         if (status == null && nav == null) return
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         status?.let {
@@ -2575,13 +2590,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             engine.state.collect { state ->
                 when (state) {
-                    EngineManager.State.Idle -> showBootProgress("准备中…", "正在初始化本地环境")
+                    EngineManager.State.Idle -> showBootProgress(getString(R.string.boot_welcome))
                     is EngineManager.State.Extracting -> showBootProgress(
-                        "首次启动，正在解包引擎 ${state.percent}%",
-                        "只需这一次，之后启动会快很多",
-                        state.percent / 100f,
+                        getString(R.string.boot_extract, state.percent), progress = state.percent / 100f,
                     )
-                    EngineManager.State.Starting -> showBootProgress("正在启动引擎…", "加载 Node 运行时与本地服务")
+                    EngineManager.State.Starting -> showBootProgress(getString(R.string.boot_waking))
                     is EngineManager.State.Ready -> {
                         reportRepairEvent("engine_ready")
                         val host = web
@@ -2614,12 +2627,15 @@ class MainActivity : AppCompatActivity() {
                     EngineManager.UiStage.None -> Unit
                     EngineManager.UiStage.PageLoaded -> {
                         if (bootOverlay.state?.isError != true) {
-                            showOverlay("正在准备界面…", hint = "激活移动端适配插件")
+                            showOverlay(getString(R.string.boot_preparing), motion = Motion.Think)
                         }
                     }
                     EngineManager.UiStage.UiReady -> {
                         // DOM 就绪不是像素上屏；继续等待内核提供真正的首帧。
                         bootOverlay.invalidate()
+                        if (bootOverlay.state?.isError != true) {
+                            showOverlay(getString(R.string.boot_ready), motion = Motion.Cheer)
+                        }
                         firstFrame.await(::hideOverlay)
                     }
                 }
@@ -2641,8 +2657,8 @@ class MainActivity : AppCompatActivity() {
         return !webViewTooOld
     }
 
-    private fun showBootProgress(text: String, hint: String, progress: Float? = null) {
-        if (webFailure == null) showOverlay(text, hint, progress)
+    private fun showBootProgress(text: String, progress: Float? = null) {
+        if (webFailure == null) showOverlay(text, progress = progress)
     }
 
     /** UI-thread, idempotent handoff after coordinator completed the task; no permission prompts/imports. */
@@ -2677,7 +2693,7 @@ class MainActivity : AppCompatActivity() {
             forceReloadOnReady = true
             firstFrame.reset()
             bootOverlay.reopen()
-            showBootProgress("正在启动引擎…", "加载 Node 运行时与本地服务")
+            showBootProgress(getString(R.string.boot_welcome))
         }
         engineBoot = lifecycleScope.launch {
             try {
@@ -2700,35 +2716,28 @@ class MainActivity : AppCompatActivity() {
         showOverlay(text, hint, isError = true, action = action)
     }
 
-    /**
-     * 显示启动层并更新文案。
-     *
-     * @param text     阶段名（主文案）
-     * @param hint     补充说明；null 则隐藏该行
-     * @param progress 解包进度 0..1；null 表示当前阶段无真实进度（只显示底环）
-     * @param isError  失败态：环收成红色、不显示进度
-     */
     private fun showOverlay(
         text: String,
         hint: String? = null,
         progress: Float? = null,
         isError: Boolean = false,
         action: BootOverlayPresenter.Action? = null,
+        motion: Motion? = null,
     ) {
-        bootOverlay.show(BootOverlayPresenter.State(text, hint, progress, isError, action))
+        val state = BootOverlayPresenter.State(text, hint, progress, isError, action)
+        bootOverlay.show(if (motion == null) state else state.copy(motion = motion))
     }
 
     private fun renderOverlay(state: BootOverlayPresenter.State) {
         val (text, hint, progress, isError) = state
         binding.overlay.animate().cancel()
-        if (binding.overlay.visibility != View.VISIBLE) {
-            binding.overlay.alpha = 1f
-            binding.overlay.visibility = View.VISIBLE
-        }
+        binding.overlay.alpha = 1f
+        binding.bootAnim.show(state.motion)
+        binding.overlay.visibility = View.VISIBLE
+        binding.overlayTitle.visibility = if (isError) View.GONE else View.VISIBLE
         binding.overlayText.text = text
-        binding.overlayText.setTextColor(
-            if (isError) Color.parseColor("#FF8A8A") else Color.parseColor("#8FA3C0")
-        )
+        binding.overlayText.textSize = if (isError) 17f else 14f
+        binding.overlayText.setTextColor(Color.parseColor(if (isError) "#293E60" else "#596579"))
         binding.overlayHint.text = hint.orEmpty()
         binding.overlayHint.visibility = if (hint.isNullOrBlank()) View.GONE else View.VISIBLE
         binding.overlayRetry.visibility = if (state.action != null) View.VISIBLE else View.GONE
@@ -2737,7 +2746,9 @@ class MainActivity : AppCompatActivity() {
         binding.overlayShowPage.visibility = if (state.action == BootOverlayPresenter.Action.ReloadPage &&
             web != null && engine.uiStage.value != EngineManager.UiStage.None
         ) View.VISIBLE else View.GONE
-        binding.bootAnim.setProgress(if (isError) -1f else (progress ?: -1f))
+        binding.bootMeter.visibility = if (isError || progress != null || state.motion == Motion.Cheer) View.GONE else View.VISIBLE
+        binding.bootProgress.visibility = if (progress == null || isError) View.GONE else View.VISIBLE
+        if (progress != null) binding.bootProgress.progress = Math.round(progress * 100f).coerceIn(0, 100)
     }
 
     /**
@@ -2833,7 +2844,7 @@ class MainActivity : AppCompatActivity() {
     /**
      * 淡出并收起启动层。
      *
-     * ⚠️ 必须淡出，不能直接 `GONE`：这一层是不透明的，硬切会让「深色启动页 →
+     * ⚠️ 必须淡出，不能直接 `GONE`：这一层是不透明的，硬切会让「启动页 →
      *   已渲染的 WebView」出现一次明显的闪白/闪黑。淡出同时让 WebView 的
      *   首帧在下面先画好，交接才自然。
      *
@@ -2843,8 +2854,7 @@ class MainActivity : AppCompatActivity() {
     private fun hideOverlay() {
         if (!bootOverlay.dismiss()) return
         // 启动层收起 = 页面底色开始可见，此时才把系统栏交给页面底色
-        // （之前一直保持 themes.xml 的深色，与深色启动页一致）。
-        // 用最近一次上报的底色；还没收到过就保持主题里的深色不动。
+        // 之前使用晚笺自己的状态栏与导航栏颜色。
         // ⚠️ 即使还没有页面底色也要调一次：AI 可能已经钦定过颜色，那两条栏
         //   本来就该在启动层收起后立刻显形（applySystemBarColors 内部会判空）。
         // ⚠️ 走 syncSystemBars：配置里可能带着闪烁序列，得从这一枪就开始闪。
@@ -3155,6 +3165,7 @@ class MainActivity : AppCompatActivity() {
         flashSequence.stop()
         permissionQueue.close()
         imeLayout.close()
+        toolsDialog?.dismiss()
         bootOverlay.close()
         activityPill?.close()
         firstFrame.close()

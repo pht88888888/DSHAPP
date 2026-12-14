@@ -1,4 +1,4 @@
-export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBridge, mpTeardownAliasBridge, mpSessionsOf, showRenameDialog, layoutOf, sidebarRightOf, uiSessionOf, slotsOf, configFormsOf }) {
+export function createMobileShell({ mpIsMobile, mpDialogBack, mpTriggerController, mpInstallAliasBridge, mpTeardownAliasBridge, mpSessionsOf, showRenameDialog, layoutOf, sidebarRightOf, uiSessionOf, slotsOf, configFormsOf }) {
   const disposers = [];
   const pendingTimers = new Set();
   let active = true;
@@ -711,6 +711,9 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   			} catch (e) { /* 静默：拿不到就当没有主面板 */ }
   		}
 
+      if (mpIsMobile() && mpOpenHeaderMenu()) { mpDispatchEscape(); return true; }
+      const back = document.querySelector('[data-mp-trace-back]');
+      if (mpIsMobile() && mpVisible(back)) { back.click(); return true; }
   		return false;   // 真的没层级可退 ⇒ 原生退出 App
   	}
 
@@ -720,6 +723,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   	// ⚠️ mpShellBuilt 一旦置 true 就**永不复位**（拆解时也不复位）——
   	//   否则重新进入移动模式会重复注册监听器。
   	function mpBuildShell() {
+  		active = true;
   		mpSyncMobileAttr();
   		if (mpShellBuilt) return;
   		mpShellBuilt = true;
@@ -749,7 +753,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   		mpClosing = false;
   		try {
   			// ① 自建节点：汉堡按钮 / 遮罩 / 设置页返回条 / 分组小标题
-  			document.querySelectorAll(".mp-nav-btn, .mp-drawer-mask, .mp-back-bar, .mp-nav-group")
+        document.querySelectorAll(".mp-nav-btn, .mp-drawer-mask, .mp-back-bar, .mp-nav-group, [data-mp-trace-back], [data-mp-item]")
   				.forEach((n) => { try { n.remove(); } catch (e) { /* 静默 */ } });
   			mpNavBtnEl = null;
   			// 外壳标记必须一并清掉：mpBuildShellForMobile() 用它做幂等判断，
@@ -888,8 +892,10 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   		// 旧内核：内联菜单
   		let list = more.parentElement.querySelector('[role="menu"]');
   		// rc.5：共享弹层（portal 到 body）
-  		if (!list) list = document.querySelector('[data-context-menu][role="menu"]');
-  		return list || null;
+      const controls = more.getAttribute('aria-controls');
+      if (!list && controls) list = document.getElementById(controls);
+      if (!list && !controls) list = document.querySelector('[data-context-menu][role="menu"]');
+      return list?.matches('[role="menu"]') ? list : null;
   	}
 
   	/**
@@ -923,6 +929,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
 
   	function mpEnsureRefreshItem() {
   		if (!mpIsMobile()) return; // 修复 40：仅移动端；桌面端完全走官方
+      mpSyncTraceBack();
   		const list = mpOpenHeaderMenu();
   		if (!list) return;
   		// 只在菜单确实可见时注入
@@ -1033,26 +1040,37 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
 
   	// 按「官方同款类名克隆」的方式往 ⋯ 菜单里插一项（观感/间距/hover 与官方一致）
   	function mpInjectMenuItem(container, key, label, iconSvg, onClick) {
-  		if (container.querySelector('[data-mp-item="' + key + '"]')) return;
-  		const sample = container.querySelector('div[class*="_itemWrap_"]');
-  		if (!sample) return;
-  		const wrap = document.createElement("div");
-  		wrap.className = sample.className;
-  		wrap.dataset.mpItem = key;
-  		const btn = document.createElement("button");
-  		btn.type = "button";
-  		btn.setAttribute("role", "menuitem");
-  		btn.className = sample.querySelector("button") ? sample.querySelector("button").className : "";
-  		const iconCls = sample.querySelector('span[class*="_itemIcon_"]')?.className || "";
-  		const labelCls = sample.querySelector('span[class*="_itemLabel_"]')?.className || "";
-  		btn.innerHTML =
-  			'<span class="' + iconCls + '">' +
-  			(iconSvg || '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"></svg>') +
-  			"</span>" +
-  			'<span class="' + labelCls + '">' + label + "</span>";
-  		listen(btn, "click", onClick);
-  		wrap.appendChild(btn);
-  		container.appendChild(wrap);
+      // RC.1 的 CSS Modules 由 _itemWrap_hash 变为 hash_itemWrap。
+      // 只复用官方按钮的外观，不复制焦点、快捷键、禁用状态或行为。
+      let wrap = container.querySelector('[data-mp-item="' + key + '"]');
+      if (!wrap) {
+        const sample = container.querySelector('button[role="menuitem"]');
+        if (!sample) return;
+        const parent = sample.parentElement;
+        wrap = document.createElement('div');
+        wrap.dataset.mpItem = key;
+        if (parent !== container) wrap.className = parent.className;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'menuitem');
+        btn.className = sample.className;
+        for (const part of ['Icon', 'Label']) {
+          const span = document.createElement('span');
+          span.className = sample.querySelector('span[class*="_item' + part + '"]')?.className || '';
+          if (part === 'Icon') span.setAttribute('aria-hidden', 'true');
+          btn.appendChild(span);
+        }
+        // Portal 随菜单销毁；不要用常驻 disposers 强引用每一次打开的按钮。
+        btn.addEventListener('click', onClick);
+        wrap.appendChild(btn);
+        container.appendChild(wrap);
+      }
+      if (wrap.dataset.mpLabel !== label) {
+        wrap.dataset.mpLabel = label;
+        const btn = wrap.firstElementChild;
+        btn.firstElementChild.innerHTML = iconSvg;
+        btn.lastElementChild.textContent = label;
+      }
   	}
 
   	// 0.2.2 的轨迹标签可能不渲染，复用官方 header 的 store 与 selectView。
@@ -1064,23 +1082,26 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   			.find((e) => e.store && typeof e.inject === "function");
   		if (!entry) return null;
   		const store = slots.resolveStore(entry.store, binding);
-  		return { store, face: entry.inject(binding.key, store.actions) };
+      return { key: binding.key, store, face: entry.inject(binding.key, store.actions) };
   	}
-  	async function mpToggleConversationView() {
+    async function mpToggleConversationView(requested) {
   		try {
   			let view = mpConversationView();
   			if (!view) throw new Error("会话视图尚未就绪");
-  			const target = view.store.getSnapshot().view === "trajectory" ? "chat" : "trajectory";
+        const session = view.key;
+        const target = requested === 'chat' || view.store.getSnapshot().view === 'trajectory' ? 'chat' : 'trajectory';
   			if (target === "trajectory") {
   				const forms = configFormsOf();
   				const tools = forms && forms.developerTools;
   				if (tools && !tools.enabled.getSnapshot()) await tools.setEnabled(true);
   				view = mpConversationView();
+          if (!active || view?.key !== session) return;
   			}
   			if (!view.face.hooks.conversationViews.getSnapshot().some((v) => v.id === target)) {
   				throw new Error("请在设置 → 通用开启显示代码工作视图");
   			}
   			view.face.selectView(target);
+        mpSyncTraceBack();
   			document.querySelector('.wSkVaW_headerUtilities [data-context-menu-trigger][aria-expanded="true"], .wSkVaW_headerUtilities button[aria-label="更多操作"][aria-expanded="true"]')?.click();
   		} catch (e) {
   			window.alert("切换会话视图失败：" + (e && e.message || e));
@@ -1092,7 +1113,7 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   		const view = mpConversationView();
   		if (!view) return;
   		const inTrace = view.store.getSnapshot().view === "trajectory";
-  		const targetLabel = inTrace ? "对话" : "轨迹";
+      const targetLabel = inTrace ? "返回对话" : "轨迹";
   		// 图标：对话 = 气泡；轨迹 = 折线
   		const iconSvg = inTrace
   			? '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
@@ -1101,18 +1122,28 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
   				'<path d="M2 11.5c2.5 0 2.5-7 5-7s2.5 7 5 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
   				'<circle cx="13.8" cy="11.5" r="1.2" fill="currentColor"/></svg>';
   		mpInjectMenuItem(container, "view-switch", targetLabel, iconSvg, mpToggleConversationView);
-  		// 标签/图标随视图状态刷新（同一菜单项复用，避免重复项堆积）
-  		const item = container.querySelector('[data-mp-item="view-switch"]');
-  		if (item) {
-  			const labelEl = item.querySelector('span[class*="_itemLabel_"]');
-  			if (labelEl && labelEl.textContent !== targetLabel) labelEl.textContent = targetLabel;
-  			const iconEl = item.querySelector('span[class*="_itemIcon_"]');
-  			if (iconEl && iconEl.dataset.mpIconFor !== targetLabel) {
-  				iconEl.dataset.mpIconFor = targetLabel;
-  				iconEl.innerHTML = iconSvg;
-  				item.dataset.mpLabel = targetLabel;
-  			}
+    }
+
+    // 轨迹页始终提供一级返回入口，不依赖隐藏的官方 tabs 或 ⋯ 菜单。
+    function mpSyncTraceBack() {
+      const header = document.querySelector('.wSkVaW_header');
+      const back = document.querySelector('[data-mp-trace-back]');
+      if (!header || !header.querySelector('.wSkVaW_headerUtilities')) { back?.remove(); return; }
+      const view = mpConversationView();
+      if (!view || view.store.getSnapshot().view !== 'trajectory' ||
+        !view.face.hooks.conversationViews.getSnapshot().some(v => v.id === 'trajectory')) {
+        back?.remove();
+        return;
   		}
+      if (back?.parentElement === header) return;
+      back?.remove();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.mpTraceBack = '';
+      btn.setAttribute('aria-label', '返回对话');
+      btn.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M7 3L2 8l5 5M2 8h12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"/></svg>对话';
+      btn.addEventListener('click', () => mpToggleConversationView('chat'));
+      header.appendChild(btn);
   	}
 
   	// ── 8b. 点击会话标题 → 重命名（沿用官方 sessions.rename）──
@@ -1173,7 +1204,10 @@ export function createMobileShell({ mpIsMobile, mpDialogBack, mpInstallAliasBrid
     pendingTimers.clear();
     for (const dispose of disposers.splice(0)) dispose();
     anchorObserver?.disconnect();
-    if (mpCenterRaf) cancelAnimationFrame(mpCenterRaf);
+    anchorObserver = null;
+    mpShellBuilt = false;
+    if (mpCenterRaf) { cancelAnimationFrame(mpCenterRaf); mpCenterRaf = 0; }
+    if (mpCenterTrailing) { window.clearTimeout(mpCenterTrailing); mpCenterTrailing = 0; }
     if (window.__DSH_MOBILE_BACK__ === mpHandleSystemBack) {
       if (previousBack === undefined) delete window.__DSH_MOBILE_BACK__;
       else window.__DSH_MOBILE_BACK__ = previousBack;

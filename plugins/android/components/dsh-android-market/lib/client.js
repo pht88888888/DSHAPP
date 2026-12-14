@@ -669,7 +669,7 @@ window.__ModuleLoader__.load({
 			/**
 			 * 读一次「已装插件」清单。
 			 *
-			 * 走官方 `pluginManager.listBundles()`：这是**唯一**能反映真实安装状态的
+			 * 走官方 `pluginManager.listBundles({})`：这是**唯一**能反映真实安装状态的
 			 * 来源（市场目录只说明 npm 上有什么）。取不到时保留上次清单，
 			 * 暂停安装与更新，避免把已安装插件误当成未安装。
 			 */
@@ -680,7 +680,7 @@ window.__ModuleLoader__.load({
 					return Promise.resolve();
 				}
 				return manager
-					.listBundles()
+					.listBundles({})
 					.then((result) => {
 						if (!result || !result.ok) {
 							setInstalled((prev) => ({ ...prev, phase: "unavailable" }));

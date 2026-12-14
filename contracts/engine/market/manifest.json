@@ -6,22 +6,22 @@
   "inputs": {
     "shipped": {
       "versions": {
-        "@deepseek-ai/dsh": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-plugin-manager": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-api-gateway": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.5",
+        "@deepseek-ai/dsh": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-plugin-manager": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
         "zod": "4.6.6"
       },
       "files": {
         "node_modules/@deepseek-ai/dsh-plugin-manager/lib/typert.remote-client.js": {
-          "fixture": "files/6c26d24addac16bf3259de35c1150cb3ec465b785c5cc23c9609ef93304d77bc.js",
-          "sha256": "6c26d24addac16bf3259de35c1150cb3ec465b785c5cc23c9609ef93304d77bc",
-          "bytes": 115836
+          "fixture": "files/81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c.js",
+          "sha256": "81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c",
+          "bytes": 120956
         },
         "node_modules/@deepseek-ai/dsh-api-gateway/lib/client.node.js": {
-          "fixture": "files/3cc1952120444b6853ace5f928983b9d64adf1ad1b6a692e33f3b89c3b0c8a43.js",
-          "sha256": "3cc1952120444b6853ace5f928983b9d64adf1ad1b6a692e33f3b89c3b0c8a43",
-          "bytes": 72828
+          "fixture": "files/6fe26a383360cf3371b0b358c77d69cde14947ff8e72551566aa387f709f450e.js",
+          "sha256": "6fe26a383360cf3371b0b358c77d69cde14947ff8e72551566aa387f709f450e",
+          "bytes": 75147
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js": {
           "fixture": "files/b09ccf25e7e8e625bebb42daa3cea5a407bc2db966ade815f0b2888413d48f76.js",
@@ -29,29 +29,29 @@
           "bytes": 6392
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/lib/index.js": {
-          "fixture": "files/8d48ddbb4bbc62585ce5a4d3a7f53b39f55581b5320c1cae681766edd15ff8af.js",
-          "sha256": "8d48ddbb4bbc62585ce5a4d3a7f53b39f55581b5320c1cae681766edd15ff8af",
-          "bytes": 19373
+          "fixture": "files/c86bd72f883132cd6dd9b2a3cb9e8b178c8b779728772cbb4b3bc53bcdb0a2f4.js",
+          "sha256": "c86bd72f883132cd6dd9b2a3cb9e8b178c8b779728772cbb4b3bc53bcdb0a2f4",
+          "bytes": 19644
         },
         "node_modules/@deepseek-ai/dsh/package.json": {
-          "fixture": "files/2a694f0180a778c1c083fdc0369500d3638fa72457aee882e0aeedf14581f2ff.json",
-          "sha256": "2a694f0180a778c1c083fdc0369500d3638fa72457aee882e0aeedf14581f2ff",
-          "bytes": 8429
+          "fixture": "files/362e3faa45ab8011a2fe5f2182f09fc5c508f4bcfeddc69fac1c16c75f273235.json",
+          "sha256": "362e3faa45ab8011a2fe5f2182f09fc5c508f4bcfeddc69fac1c16c75f273235",
+          "bytes": 9000
         },
         "node_modules/@deepseek-ai/dsh-plugin-manager/package.json": {
-          "fixture": "files/5839d45b0ff5ba5e38524db1947e755a0cb8db8f51313c779fab14c77ddf61de.json",
-          "sha256": "5839d45b0ff5ba5e38524db1947e755a0cb8db8f51313c779fab14c77ddf61de",
-          "bytes": 4264
+          "fixture": "files/94ef1dd83eca19cc64ba20ba58f38394f87137a62a289e80dc252a954d71e161.json",
+          "sha256": "94ef1dd83eca19cc64ba20ba58f38394f87137a62a289e80dc252a954d71e161",
+          "bytes": 4784
         },
         "node_modules/@deepseek-ai/dsh-api-gateway/package.json": {
-          "fixture": "files/49833cc6670f2278f04cba014627885b463e984fb223bfd76b7fda412d75a443.json",
-          "sha256": "49833cc6670f2278f04cba014627885b463e984fb223bfd76b7fda412d75a443",
-          "bytes": 2432
+          "fixture": "files/c2d715ba991aae07a78dd0a534c3ab99c915ab8483eb8d128cbdc6a33af85e2e.json",
+          "sha256": "c2d715ba991aae07a78dd0a534c3ab99c915ab8483eb8d128cbdc6a33af85e2e",
+          "bytes": 2482
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/package.json": {
-          "fixture": "files/f525e7fd312364d87c260d050a330ae9d100e7ca760e5c58dd389247512ca95c.json",
-          "sha256": "f525e7fd312364d87c260d050a330ae9d100e7ca760e5c58dd389247512ca95c",
-          "bytes": 1245
+          "fixture": "files/f353240f3e074b41bbfd76de6b830463c0293df8c78aadfee12a5b2e9b0f3780.json",
+          "sha256": "f353240f3e074b41bbfd76de6b830463c0293df8c78aadfee12a5b2e9b0f3780",
+          "bytes": 1383
         },
         "node_modules/zod/package.json": {
           "fixture": "files/cff7e142055a9dd9bc2947a71ca3fb5e3aacdfda966d7728993ff3656245b94a.json",
@@ -82,22 +82,22 @@
     },
     "installed": {
       "versions": {
-        "@deepseek-ai/dsh": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-plugin-manager": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-api-gateway": "0.2.2-rc.5",
-        "@deepseek-ai/dsh-typert-protocol": "0.2.2-rc.5",
+        "@deepseek-ai/dsh": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-plugin-manager": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-api-gateway": "0.3.0-rc.2",
+        "@deepseek-ai/dsh-typert-protocol": "0.3.0-rc.2",
         "zod": "4.6.6"
       },
       "files": {
         "node_modules/@deepseek-ai/dsh-plugin-manager/lib/typert.remote-client.js": {
-          "fixture": "files/6c26d24addac16bf3259de35c1150cb3ec465b785c5cc23c9609ef93304d77bc.js",
-          "sha256": "6c26d24addac16bf3259de35c1150cb3ec465b785c5cc23c9609ef93304d77bc",
-          "bytes": 115836
+          "fixture": "files/81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c.js",
+          "sha256": "81ab4a1889a27b532ab4b24712ebf95ef9fcf8a048c9ae4b7069f62c3517894c",
+          "bytes": 120956
         },
         "node_modules/@deepseek-ai/dsh-api-gateway/lib/client.node.js": {
-          "fixture": "files/3cc1952120444b6853ace5f928983b9d64adf1ad1b6a692e33f3b89c3b0c8a43.js",
-          "sha256": "3cc1952120444b6853ace5f928983b9d64adf1ad1b6a692e33f3b89c3b0c8a43",
-          "bytes": 72828
+          "fixture": "files/6fe26a383360cf3371b0b358c77d69cde14947ff8e72551566aa387f709f450e.js",
+          "sha256": "6fe26a383360cf3371b0b358c77d69cde14947ff8e72551566aa387f709f450e",
+          "bytes": 75147
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/lib/types/remote-info.js": {
           "fixture": "files/b09ccf25e7e8e625bebb42daa3cea5a407bc2db966ade815f0b2888413d48f76.js",
@@ -105,29 +105,29 @@
           "bytes": 6392
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/lib/index.js": {
-          "fixture": "files/8d48ddbb4bbc62585ce5a4d3a7f53b39f55581b5320c1cae681766edd15ff8af.js",
-          "sha256": "8d48ddbb4bbc62585ce5a4d3a7f53b39f55581b5320c1cae681766edd15ff8af",
-          "bytes": 19373
+          "fixture": "files/c86bd72f883132cd6dd9b2a3cb9e8b178c8b779728772cbb4b3bc53bcdb0a2f4.js",
+          "sha256": "c86bd72f883132cd6dd9b2a3cb9e8b178c8b779728772cbb4b3bc53bcdb0a2f4",
+          "bytes": 19644
         },
         "node_modules/@deepseek-ai/dsh/package.json": {
-          "fixture": "files/2a694f0180a778c1c083fdc0369500d3638fa72457aee882e0aeedf14581f2ff.json",
-          "sha256": "2a694f0180a778c1c083fdc0369500d3638fa72457aee882e0aeedf14581f2ff",
-          "bytes": 8429
+          "fixture": "files/362e3faa45ab8011a2fe5f2182f09fc5c508f4bcfeddc69fac1c16c75f273235.json",
+          "sha256": "362e3faa45ab8011a2fe5f2182f09fc5c508f4bcfeddc69fac1c16c75f273235",
+          "bytes": 9000
         },
         "node_modules/@deepseek-ai/dsh-plugin-manager/package.json": {
-          "fixture": "files/5839d45b0ff5ba5e38524db1947e755a0cb8db8f51313c779fab14c77ddf61de.json",
-          "sha256": "5839d45b0ff5ba5e38524db1947e755a0cb8db8f51313c779fab14c77ddf61de",
-          "bytes": 4264
+          "fixture": "files/94ef1dd83eca19cc64ba20ba58f38394f87137a62a289e80dc252a954d71e161.json",
+          "sha256": "94ef1dd83eca19cc64ba20ba58f38394f87137a62a289e80dc252a954d71e161",
+          "bytes": 4784
         },
         "node_modules/@deepseek-ai/dsh-api-gateway/package.json": {
-          "fixture": "files/49833cc6670f2278f04cba014627885b463e984fb223bfd76b7fda412d75a443.json",
-          "sha256": "49833cc6670f2278f04cba014627885b463e984fb223bfd76b7fda412d75a443",
-          "bytes": 2432
+          "fixture": "files/c2d715ba991aae07a78dd0a534c3ab99c915ab8483eb8d128cbdc6a33af85e2e.json",
+          "sha256": "c2d715ba991aae07a78dd0a534c3ab99c915ab8483eb8d128cbdc6a33af85e2e",
+          "bytes": 2482
         },
         "node_modules/@deepseek-ai/dsh-typert-protocol/package.json": {
-          "fixture": "files/f525e7fd312364d87c260d050a330ae9d100e7ca760e5c58dd389247512ca95c.json",
-          "sha256": "f525e7fd312364d87c260d050a330ae9d100e7ca760e5c58dd389247512ca95c",
-          "bytes": 1245
+          "fixture": "files/f353240f3e074b41bbfd76de6b830463c0293df8c78aadfee12a5b2e9b0f3780.json",
+          "sha256": "f353240f3e074b41bbfd76de6b830463c0293df8c78aadfee12a5b2e9b0f3780",
+          "bytes": 1383
         },
         "node_modules/zod/package.json": {
           "fixture": "files/cff7e142055a9dd9bc2947a71ca3fb5e3aacdfda966d7728993ff3656245b94a.json",

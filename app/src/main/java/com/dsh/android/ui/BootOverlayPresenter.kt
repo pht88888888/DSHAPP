@@ -9,12 +9,19 @@ internal class BootOverlayPresenter(
 ) {
     enum class Action { RetryEngine, ReloadPage }
 
+    enum class Motion { Wave, Idle, Think, Sleep, Cheer, Sad }
+
     data class State(
         val text: String,
         val hint: String?,
         val progress: Float?,
         val isError: Boolean,
         val action: Action? = null,
+        val motion: Motion = when {
+            isError -> Motion.Sad
+            progress != null -> Motion.Idle
+            else -> Motion.Wave
+        },
     )
     var dismissed = false
         private set
@@ -26,6 +33,8 @@ internal class BootOverlayPresenter(
 
     fun show(state: State) {
         if (closed || (dismissed && !state.isError)) return
+        // A late page-loaded event must not erase an active slow/error indication.
+        if (state.motion == Motion.Think && this.state?.motion == Motion.Sleep && timeout != null) return
         this.state = state
         render(state)
     }
@@ -69,11 +78,12 @@ internal class BootOverlayPresenter(
             val error = pageError().takeIf { it.isNotBlank() }?.let { "页面曾报告：$it" }
             val hint = if (soft) "仍在等待页面就绪。" else "已等 27 秒，仍未收到界面就绪回调。"
             show(State(
-                if (soft) "界面加载中" else "界面尚未就绪",
+                if (soft) "启动比平时久一些" else "界面尚未就绪",
                 listOfNotNull(hint, error).joinToString("\n"),
                 progress = null,
                 isError = !soft,
                 action = if (soft) null else Action.ReloadPage,
+                motion = if (soft) Motion.Sleep else Motion.Sad,
             ))
             if (soft && !closed && !dismissed && owner == generation) schedule(owner, false, 15_000L)
         }.also { scheduler.postDelayed(it, delayMs) }

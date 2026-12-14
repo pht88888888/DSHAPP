@@ -128,6 +128,51 @@ class UiOwnerStateTest {
         assertEquals(listOf(failed), rendered)
     }
 
+    @Test fun motionUsesStateNotLocalizedCopyAndDoesNotFakeProgress() {
+        fun state(progress: Float? = null, error: Boolean = false) =
+            BootOverlayPresenter.State("same text", null, progress, error)
+        assertEquals(BootOverlayPresenter.Motion.Wave, state().motion)
+        assertNull(state().progress)
+        assertEquals(BootOverlayPresenter.Motion.Idle, state(0f).motion)
+        assertEquals(BootOverlayPresenter.Motion.Idle, state(1f).motion)
+        assertEquals(BootOverlayPresenter.Motion.Sad, state(error = true).motion)
+    }
+
+    @Test fun slowPageMayRecoverWithoutReloadOrWaitingForAnimation() {
+        val scheduler = Scheduler()
+        val rendered = mutableListOf<BootOverlayPresenter.State>()
+        val overlay = BootOverlayPresenter(scheduler, { "" }, rendered::add, {})
+        val preparing = BootOverlayPresenter.State("loading", null, null, false, motion = BootOverlayPresenter.Motion.Think)
+        overlay.show(preparing)
+        overlay.arm()
+        scheduler.tasks.removeAt(0).run()
+        assertEquals(BootOverlayPresenter.Motion.Sleep, rendered.last().motion)
+        assertNull(rendered.last().action)
+        overlay.show(preparing)
+        assertEquals(2, rendered.size)
+        val pending = scheduler.tasks.single()
+        overlay.invalidate()
+        overlay.show(preparing.copy(motion = BootOverlayPresenter.Motion.Cheer))
+        assertTrue(overlay.dismiss())
+        pending.run()
+        overlay.show(preparing)
+        assertEquals(BootOverlayPresenter.Motion.Cheer, rendered.last().motion)
+        assertTrue(scheduler.tasks.isEmpty())
+    }
+
+    @Test fun hardTimeoutKeepsErrorDetailAndOnlyAllowsManualReload() {
+        val scheduler = Scheduler()
+        val detail = "trace\n".repeat(500) + "last line"
+        val overlay = BootOverlayPresenter(scheduler, { detail }, {}, {})
+        overlay.arm()
+        repeat(2) { scheduler.tasks.removeAt(0).run() }
+        val state = requireNotNull(overlay.state)
+        assertEquals(BootOverlayPresenter.Motion.Sad, state.motion)
+        assertEquals(BootOverlayPresenter.Action.ReloadPage, state.action)
+        assertTrue(state.hint!!.endsWith(detail))
+        assertTrue(scheduler.tasks.isEmpty())
+    }
+
     private class Scheduler : UiTaskScheduler {
         val tasks = mutableListOf<Runnable>()
         override fun postDelayed(task: Runnable, delayMs: Long) { tasks.add(task) }

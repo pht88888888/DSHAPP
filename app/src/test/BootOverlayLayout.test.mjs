@@ -3,22 +3,26 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
-// Source-structure regression checks only, not Android measurement/device acceptance.
-// Parse real XML with the standard library rather than matching parentage with regex.
-const layout = new URL('../main/res/layout/activity_main.xml', import.meta.url);
+// Source structure only. Runtime layout, playback and first frame require a device.
+const res = new URL('../main/res/', import.meta.url);
+const activity = readFileSync(new URL('../main/java/com/dsh/android/ui/MainActivity.kt', import.meta.url), 'utf8');
 const parsed = spawnSync('python3', ['-c', `
 import json, sys, xml.etree.ElementTree as ET
+from pathlib import Path
+res = Path(sys.argv[1])
 prefix = '{http://schemas.android.com/apk/res/android}'
+style = ET.parse(res / 'values/wanjian.xml').find("style[@name='BootTool']")
+styles = {'@style/BootTool': {item.attrib['name'].removeprefix('android:'): item.text for item in style}}
 def convert(element):
     return {
         'tag': element.tag,
-        'attrs': {key.removeprefix(prefix): value for key, value in element.attrib.items()},
+        'attrs': {**styles.get(element.get('style'), {}), **{key.removeprefix(prefix): value for key, value in element.attrib.items()}},
         'children': [convert(child) for child in element],
     }
-print(json.dumps(convert(ET.parse(sys.argv[1]).getroot())))
-`, layout.pathname], { encoding: 'utf8' });
-assert.equal(parsed.status, 0, `Layout must be valid XML: ${parsed.stderr}`);
-const root = JSON.parse(parsed.stdout);
+print(json.dumps([convert(ET.parse(res / 'layout' / f).getroot()) for f in ['activity_main.xml', 'boot_tools.xml']]))
+`, res.pathname], { encoding: 'utf8' });
+assert.equal(parsed.status, 0, parsed.stderr);
+const [root, drawer] = JSON.parse(parsed.stdout);
 const byId = new Map();
 const parents = new Map();
 function index(node, parent) {
@@ -31,108 +35,84 @@ function index(node, parent) {
   for (const child of node.children) index(child, node);
 }
 index(root, null);
+index(drawer, null);
 function view(id) {
-  assert.ok(byId.has(id), `Missing original/native view ID: ${id}`);
+  assert.ok(byId.has(id), `Missing native view ID: ${id}`);
   return byId.get(id);
 }
 function isWithin(node, ancestor) {
-  for (let current = node; current; current = parents.get(current)) {
-    if (current === ancestor) return true;
-  }
+  for (let current = node; current; current = parents.get(current)) if (current === ancestor) return true;
   return false;
 }
-const nativeActions = ['overlayExport', 'overlayImport', 'overlayLogs', 'overlayRepair'];
+function wrapping(attrs) {
+  assert.equal(attrs.layout_height, 'wrap_content');
+  for (const limit of ['maxLines', 'lines', 'singleLine', 'ellipsize', 'maxHeight', 'height']) {
+    assert.equal(attrs[limit], undefined, `No truncation via ${limit}`);
+  }
+}
+const nativeActions = ['overlayLogs', 'overlayExport', 'overlayImport', 'overlayRepair'];
 
-test('native startup aesthetic and all existing binding IDs are retained', () => {
-  for (const id of [
-    'webContainer', 'overlay', 'bootAnim', 'overlayTitle', 'overlayText',
-    'overlayHint', 'overlayRetry', 'overlayShowPage', ...nativeActions,
-  ]) view(id);
+test('native artwork keeps the independent official host and real progress', () => {
+  assert.equal(view('webContainer').tag, 'FrameLayout');
+  assert.equal(view('webContainer').children.length, 0);
+  assert.deepEqual(root.children, [view('webContainer'), view('overlay')]);
   assert.equal(view('overlay').attrs.background, '@drawable/boot_background');
   assert.equal(view('bootAnim').tag, 'com.dsh.android.ui.BootAnimationView');
-  assert.equal(view('bootAnim').attrs.layout_width, '190dp');
-  assert.equal(view('bootAnim').attrs.layout_height, '190dp');
-  assert.equal(view('overlayTitle').attrs.textColor, '#EAF0FA');
-  assert.equal(view('overlayTitle').attrs.letterSpacing, '0.32');
-  assert.equal(view('webContainer').tag, 'FrameLayout');
-  assert.equal(view('webContainer').children.length, 0, 'Do not replace the official Web GUI host');
+  assert.equal(view('bootAnim').attrs.layout_width, 'match_parent');
+  assert.equal(view('overlayTitle').attrs.src, '@drawable/wanjian_signature');
+  assert.equal(view('bootProgress').attrs.indeterminate, 'false');
+  assert.equal(view('bootProgress').attrs.visibility, 'gone');
+  assert.match(activity, /progress = state.percent \/ 100f/);
 });
 
-test('weighted center scroll and bottom actions are siblings in a bounded vertical shell', () => {
+test('bounded scroll, decorative media and pinned native drawer trigger are siblings', () => {
   const scroll = view('overlayContentScroll');
   const actions = view('overlayActions');
-  const shell = parents.get(scroll);
-  assert.equal(shell.tag, 'LinearLayout');
-  assert.equal(shell.attrs.orientation, 'vertical');
-  assert.equal(shell.attrs.layout_height, 'match_parent');
-  assert.equal(parents.get(shell), view('overlay'));
-  assert.equal(parents.get(actions), shell);
-  assert.deepEqual(shell.children, [scroll, actions], 'Actions must follow, not overlay, the center');
+  assert.equal(view('overlay').tag, 'com.dsh.android.ui.BootLayout');
+  assert.deepEqual(view('overlay').children, [view('bootAnim'), scroll, actions]);
   assert.equal(scroll.tag, 'ScrollView');
-  assert.equal(scroll.attrs.layout_height, '0dp');
-  assert.equal(scroll.attrs.layout_weight, '1');
   assert.equal(scroll.attrs.fillViewport, 'true');
   assert.equal(scroll.children.length, 1);
   assert.equal(scroll.children[0].attrs.layout_height, 'wrap_content');
-  assert.equal(scroll.children[0].attrs.gravity, 'center');
   assert.equal(actions.attrs.layout_height, 'wrap_content');
   assert.equal(actions.attrs.visibility, undefined);
+  assert.deepEqual(actions.children, [view('overlayTools')]);
+  assert.match(activity, /binding\.overlayTools\.setOnClickListener \{ openBootTools\(\) \}/);
 });
 
-test('full error details and retry/show-page stay inside the scroll without line/height truncation', () => {
+test('full error detail and both manual recovery controls stay scrollable', () => {
   const scroll = view('overlayContentScroll');
-  for (const id of ['bootAnim', 'overlayTitle', 'overlayText', 'overlayHint', 'overlayRetry', 'overlayShowPage']) {
-    assert.ok(isWithin(view(id), scroll), `${id} belongs in the scrollable center`);
+  for (const id of ['overlayTitle', 'overlayText', 'overlayHint', 'overlayRetry', 'overlayShowPage']) {
+    assert.ok(isWithin(view(id), scroll), id);
   }
-  for (const id of ['overlayText', 'overlayHint']) {
-    const attrs = view(id).attrs;
-    assert.equal(attrs.layout_height, 'wrap_content');
-    for (const limit of ['maxLines', 'lines', 'singleLine', 'ellipsize', 'maxHeight', 'height']) {
-      assert.equal(attrs[limit], undefined, `${id} must not truncate details using ${limit}`);
-    }
-  }
-  assert.equal(view('overlayHint').attrs.layout_width, 'match_parent', 'Wrap long stack lines to viewport width');
-  const source = readFileSync(new URL('../main/java/com/dsh/android/ui/MainActivity.kt', import.meta.url), 'utf8');
-  assert.match(source, /binding\.overlayHint\.text = hint\.orEmpty\(\)/, 'Keep the complete runtime error hint');
+  for (const id of ['overlayText', 'overlayHint']) wrapping(view(id).attrs);
+  assert.equal(view('overlayHint').attrs.layout_width, 'match_parent');
+  assert.match(activity, /binding\.overlayHint\.text = hint\.orEmpty\(\)/);
+  assert.match(activity, /firstFrame\.await\(::hideOverlay\)/);
 });
 
-test('all four always-visible recovery actions occupy exactly two fixed-bottom rows', () => {
-  const actions = view('overlayActions');
-  assert.equal(actions.attrs.orientation, 'vertical');
-  assert.equal(actions.children.length, 2);
-  assert.deepEqual(actions.children.map(row => row.children.map(child => child.attrs.id)), [
-    ['@+id/overlayExport', '@+id/overlayImport'],
-    ['@+id/overlayLogs', '@+id/overlayRepair'],
-  ]);
-  for (const row of actions.children) {
-    assert.equal(row.tag, 'LinearLayout');
-    assert.equal(row.attrs.orientation, 'horizontal');
-    assert.equal(row.attrs.layout_width, 'match_parent');
-    assert.equal(row.attrs.layout_height, 'wrap_content');
-    assert.equal(row.attrs.baselineAligned, 'false');
-  }
+test('native sheet scrolls on short screens and all four real actions are wired independently of startup', () => {
+  assert.equal(drawer.tag, 'androidx.core.widget.NestedScrollView');
+  const open = activity.slice(activity.indexOf('private fun openBootTools()'), activity.indexOf('private fun initializeMainUi()'));
+  assert.doesNotMatch(open, /engine\.|web\?|bootOverlay\./);
   for (const id of nativeActions) {
-    const action = view(id);
-    assert.ok(isWithin(action, actions));
-    assert.ok(!isWithin(action, view('overlayContentScroll')), `${id} cannot scroll offscreen with errors`);
-    assert.equal(action.attrs.visibility, undefined, `${id} must not depend on engine state`);
+    assert.ok(isWithin(view(id), drawer));
+    assert.ok(!isWithin(view(id), view('overlayContentScroll')));
+    assert.ok(open.includes(`tools.${id}.setOnClickListener`));
+  }
+  for (const call of ['openLogViewer("overlay")', 'BackupDialog.showExport', 'BackupDialog.showImport', 'RepairProtocol.AUTH_ACTIVITY']) {
+    assert.ok(open.includes(call), call);
   }
 });
 
-test('recovery actions use equal-width wrapping labels and at least 48dp touch height', () => {
-  for (const id of nativeActions) {
+test('tools remain visible, focusable, wrapping and at least 48dp tall', () => {
+  for (const id of ['overlayTools', ...nativeActions]) {
     const attrs = view(id).attrs;
-    assert.equal(attrs.layout_width, '0dp');
-    assert.equal(attrs.layout_weight, '1');
-    assert.equal(attrs.layout_height, 'wrap_content', 'Large font labels can grow rather than clip');
-    assert.ok(Number.parseFloat(attrs.minHeight) >= 48, `${id} needs a 48dp minimum touch target`);
-    assert.ok(attrs.minHeight.endsWith('dp'));
-    assert.equal(attrs.gravity, 'center');
+    wrapping(attrs);
+    assert.ok(Number.parseFloat(attrs.minHeight) >= 48 && attrs.minHeight.endsWith('dp'), id);
+    assert.equal(attrs.visibility, undefined);
     assert.equal(attrs.clickable, 'true');
     assert.equal(attrs.focusable, 'true');
-    assert.equal(attrs.background, '@drawable/log_chip_bg');
-    assert.equal(attrs.maxLines, undefined);
-    assert.equal(attrs.ellipsize, undefined);
-    assert.equal(attrs.singleLine, undefined);
+    if (id !== 'overlayTools') assert.equal(attrs.layout_width, 'match_parent');
   }
 });

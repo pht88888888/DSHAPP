@@ -110,18 +110,39 @@ internal class TermuxNodeRuntime(
             // `CANNOT LINK EXECUTABLE ... library "libsqlite3.so" not found`。
             // 目标不存在就跳过：bootstrap 与内置运行时可能带不同小版本的同一个库
             // （如 zlib），断链会让 dlopen 报错，跳过则回落到 bootstrap 那份。
+            //
+            // ⚠️ 目标列「相对谁」随包格式变过（详见 [resolveLinkTarget]）：老包是
+            // link 父目录相对的裸 basename，Node 26.14.0-2 起是 prefix-relative。
+            // 软链文本也不能原样照抄目标列 —— 相对软链按 link 所在目录解析。
+            val prefixRoot = prefixDir.canonicalFile
             var linked = 0
             for ((link, target) in links) {
                 val linkPath = File(prefixDir, link)
-                val targetPath = File(linkPath.parentFile, target)
-                if (!targetPath.exists()) {
+                val linkParent = linkPath.absoluteFile.parentFile
+                // 只收紧不放宽：link 自己也必须落在 prefix 内。
+                if (linkParent == null ||
+                    !linkParent.canonicalFile.toPath().startsWith(prefixRoot.toPath())
+                ) {
+                    Log.w("TERMUX", "跳过越界的软链路径: $link")
+                    continue
+                }
+                val resolved = resolveLinkTarget(linkPath, target)
+                if (resolved == null) {
                     Log.w("TERMUX", "跳过断链 $link -> $target（目标不存在）")
+                    continue
+                }
+                // 文本必须**相对 link 的父目录**：写成 "lib/libz.so.1.4" 会被内核
+                // 拼成 `$PREFIX/lib/lib/libz.so.1.4` ⇒ 软链指向不存在的路径。
+                val symlinkText = linkParent.canonicalFile.toPath()
+                    .relativize(resolved.toPath()).toString()
+                if (symlinkText.isEmpty()) {
+                    Log.w("TERMUX", "跳过软链 $link -> $target（解析结果就是链接自身）")
                     continue
                 }
                 try {
                     if (Files.isSymbolicLink(linkPath.toPath())) linkPath.delete()
                     else if (linkPath.exists()) continue
-                    Os.symlink(target, linkPath.absolutePath)
+                    Os.symlink(symlinkText, linkPath.absolutePath)
                     linked++
                 } catch (e: Exception) {
                     Log.w("TERMUX", "symlink $link -> $target: ${e.message}")
@@ -148,6 +169,48 @@ internal class TermuxNodeRuntime(
             Log.w("TERMUX", "安装 Node 运行时失败: ${t.message}")
             false
         }
+    }
+
+    /**
+     * 解析 `LINKS.txt` 的目标列，返回该列指向的、**在 canonical prefix 内**的文件。
+     *
+     * ## 为什么两种基准都要试
+     *
+     * 目标列的基准随包格式变过：
+     *
+     * - 老包（如 22.x/24.x）是**裸 basename**，相对 link 父目录，例如
+     *   `lib/libz.so.1 libz.so.1.4`；
+     * - Node 26.14.0-2 起是**prefix-relative**，例如
+     *   `lib/libicui18n.so.79 lib/libicui18n.so.79.1`。
+     *
+     * 旧代码只按 `linkPath.parentFile` 相对解析，遇到新格式就拼出
+     * `$PREFIX/lib/lib/libicui18n.so.79.1` ⇒ 目标不存在 ⇒ 全部被当断链跳过，
+     * node 起来时 NEEDED 找不到库。真机日志正是
+     * `跳过断链 lib/libicui18n.so.79 -> lib/libicui18n.so.79.1（目标不存在）`。
+     * 反过来只按 prefix-relative 解析又会把老包整批打断，所以先试 prefix-relative
+     * （新格式命中），再试 link 父目录（老格式命中）。
+     *
+     * ## 边界只收紧、不放宽
+     *
+     * 候选目标 canonical 之后必须落在 canonical prefix 内，`../..` 之类越界的
+     * 一律丢弃 —— 即使那样的文件真的存在，也不给它建软链。软链路径侧的边界由
+     * 调用方检查。
+     */
+    private fun resolveLinkTarget(linkPath: File, target: String): File? {
+        val prefixRoot = prefixDir.canonicalFile
+        val prefixPath = prefixRoot.toPath()
+        val bases = listOfNotNull(prefixRoot, linkPath.absoluteFile.parentFile)
+        for (base in bases) {
+            val candidate = File(base, target)
+            if (!candidate.exists()) continue
+            val resolved = candidate.canonicalFile
+            if (resolved == prefixRoot || !resolved.toPath().startsWith(prefixPath)) {
+                Log.w(TAG, "跳过越界的软链目标: ${linkPath.name} -> $target")
+                continue
+            }
+            return resolved
+        }
+        return null
     }
 
     /**
@@ -236,8 +299,8 @@ internal class TermuxNodeRuntime(
     private companion object {
         const val TAG = "TermuxBootstrap"
         const val NODE_RUNTIME_ASSET = "node-runtime.bin"
-        const val NODE_VERSION = "26.4.0-2"
-        const val NODE_EXECUTABLE_VERSION = "v26.4.0"
+        const val NODE_VERSION = "26.14.0-2"
+        const val NODE_EXECUTABLE_VERSION = "v26.14.0"
         const val NODE_CHECK_TIMEOUT_MS = 10_000L
     }
 }

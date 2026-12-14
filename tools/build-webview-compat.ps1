@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [string]$Target = "chrome73",
-    [string]$CompatVersion = "62",
+    [string]$CompatVersion = "63",
     [string]$EngineBin = "app/src/main/assets/engine.bin",
     [string]$OutZip = "app/src/main/assets/webview-compat.zip",
     [switch]$DryRun

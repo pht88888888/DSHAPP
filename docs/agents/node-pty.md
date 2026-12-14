@@ -40,12 +40,12 @@
 
 ```powershell
 # 先取 node 头文件（版本必须与设备上的 node 一致）
-Invoke-WebRequest https://nodejs.org/dist/v26.4.0/node-v26.4.0-headers.tar.gz `
+Invoke-WebRequest https://nodejs.org/dist/v26.14.0/node-v26.14.0-headers.tar.gz `
   -OutFile hdr.tgz -Proxy "http://127.0.0.1:7897"
 tar -xzf hdr.tgz
 $cxx = "C:\Users\你的用户名\AppData\Local\Android\Sdk\ndk\27.0.12077973\toolchains\llvm\prebuilt\windows-x86_64\bin\aarch64-linux-android26-clang++.cmd"
 & $cxx -shared -fPIC -O2 -std=c++17 -static-libstdc++ `
-  -I node-v26.4.0/include/node `
+  -I node-v26.14.0/include/node `
   -I <engine>\node_modules\node-addon-api `
   -o pty.node <engine>\node_modules\node-pty\src\unix\pty.cc
 # 然后按「条目不带顶层目录」打成 zip：node-pty/prebuilds/android-arm64/pty.node

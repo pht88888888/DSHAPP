@@ -69,7 +69,7 @@
     <string name="logs_upload_progress">正在上传（%1$d 份待传）…</string>
     <string name="logs_no_pending">没有待上传的诊断包</string>
 
-    <!-- 浮层上的日志入口。⚠️ 文案必须常驻可见，不能只在失败态出现（见 MainActivity） -->
+    <!-- 原生「启动工具」内的日志入口，正常等待与失败态均可用。 -->
     <string name="overlay_logs_entry">查看日志</string>
 
     <!-- 设置页里的日志入口 -->

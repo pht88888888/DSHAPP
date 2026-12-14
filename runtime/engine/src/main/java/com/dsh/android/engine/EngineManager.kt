@@ -631,7 +631,7 @@ class EngineManager private constructor(
     private fun patchAttachmentDurability() = applyEngineFilePatch("attachment-durability")
 
     /**
-     * 放宽「发图格式白名单」—— 原版只认 4 个精确的 MIME 字符串。
+     * 兼容 RC1 图片 MIME 白名单——额外规范化 Android 常见的 `image/jpg` 别名。
      *
      * **症状**：新会话里粘贴/选择图片，直接弹「仅支持 PNG、JPG、WebP、GIF 格式的图片」，
      * 图根本没进输入框。而同一张图在已有会话里能发。

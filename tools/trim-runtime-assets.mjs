@@ -6,8 +6,8 @@
  *
  * `app/src/main/assets/` 里约 137 MB 的资产占了 system 包 96% 的体积，而其中相当
  * 一部分是**打包时顺手带上、运行时一条都用不到**的文件：sourcemap、TS 声明、
- * 单元测试、包内文档、Windows 的 `.pdb` 调试符号、win32/darwin 的预编译产物。
- * 实测（2026-11-12）engine.bin 265 MB 解压树里有 128 MB 属于这一类。
+ * 单元测试、Windows 的 `.pdb` 调试符号、win32/darwin 的预编译产物。
+ * 插件详情文档和引用图片是运行资产，禁止按目录名或 Markdown 后缀整批排除。
  *
  * ## 用法
  *
@@ -22,8 +22,8 @@
  *
  * 1. 更新 `catalogs/runtime-assets.lock.json` 里这两个资产的 bytes 与 sha256
  *    （`node tools/check-runtime-assets.mjs` 会逐字节校验，不改就红）。
- * 2. 改 `MainActivity` 的 `assetStamp`，否则老用户 `.stamp` 命中，设备上仍是旧树，
- *    包变小了却不生效。
+ * 2. 按 docs/agents/regen-assets.md 同步引擎配方、启动/修复戳及兼容资产，
+ *    否则老用户的 `.stamp` 命中，设备上仍是旧树。
  * 3. 重跑分层门禁；`treeDigest` 一变 L3 证据即失效，八场景要重采。
  *
  * ## 条目取舍原则
@@ -40,6 +40,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, w
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import zlib from 'node:zlib';
+import { checkEngineDetails } from './engine-plugin-details.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const ASSETS = join(ROOT, 'app/src/main/assets');
@@ -59,8 +60,7 @@ const ENGINE_EXCLUDES = [
   '*.d.ts', '*.d.mts', '*.d.cts',
   // 包内测试与测试数据（例如 domino 的 html5lib-tests.json 2.2 MB）。
   '*/test/*', '*/tests/*', '*.test.js', '*.spec.js',
-  // 包内文档。
-  '*/docs/*', '*.md',
+  // 不能按 docs/ 或 *.md 裁剪：locale.meta.detail 及其相对图片是插件详情页的运行输入。
   // node-pty 的 Windows 调试符号，一共 19.8 MB，只在 Windows 调试时有用。
   '*.pdb',
   // 非 Android 平台的预编译产物（win32 11.7 MB + 11.2 MB、darwin、linux-x64/arm64）。
@@ -169,6 +169,7 @@ function trimEngine() {  const before = statSync(ENGINE).size;
     '-czf', out, '-C', unpacked, 'node_modules',
   ]);
   verifyUstar(out);
+  checkEngineDetails(readFileSync(out));
   const after = statSync(out).size;
   console.log(`  裁剪后 ${mb(after)} MB（省 ${mb(before - after)} MB，${(100 * (1 - after / before)).toFixed(0)}%）`);
   if (CHECK) return { before, after, out, work };

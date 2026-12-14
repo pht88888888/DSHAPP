@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkEngineDetails } from './engine-plugin-details.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function checkRuntimeAssets({ root = ROOT, lockPath = join(root, 'catalogs/runtime-assets.lock.json') } = {}) {
@@ -24,6 +25,7 @@ export function checkRuntimeAssets({ root = ROOT, lockPath = join(root, 'catalog
     catch (error) { throw new Error(`缺少真实运行输入 ${asset.path}：${error.message}；请提供锁定资产，不能用跳过代替通过。`); }
     assert.equal(data.length, asset.bytes, `${asset.id} 字节数漂移`);
     assert.equal(createHash('sha256').update(data).digest('hex'), asset.sha256, `${asset.id} SHA-256 漂移`);
+    if (asset.id === 'engine') checkEngineDetails(data);
   }
   return { assets: lock.assets.length, skipped: 0 };
 }

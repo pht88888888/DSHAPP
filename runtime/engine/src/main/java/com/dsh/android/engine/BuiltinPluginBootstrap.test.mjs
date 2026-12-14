@@ -18,7 +18,12 @@ const engineRequire = createRequire(enginePackage);
 const { PROFILE_TEMPLATES } = engineRequire('@deepseek-ai/dsh-official-bundles');
 const yaml = engineRequire('js-yaml');
 const { resolveBundleDir, loadProfileDirectory, composeEntries } = engineRequire('@deepseek-ai/dsh-app-boot');
-const { entryListSchema } = engineRequire('@deepseek-ai/cordis-plugin-include');
+const expression = new yaml.Type('tag:yaml.org,2002:js', {
+  kind: 'scalar', construct: value => ({ __jsExpr: value }),
+  predicate: value => value && typeof value.__jsExpr === 'string',
+  represent: value => value.__jsExpr,
+});
+const entryListSchema = yaml.JSON_SCHEMA.extend(expression);
 const repository = resolveRepositoryRoot(import.meta.url);
 const legacySources = [
   ['mobile-ui', 'plugins/android/components/dsh-android-mobile'],

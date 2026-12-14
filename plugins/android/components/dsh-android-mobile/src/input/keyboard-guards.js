@@ -314,5 +314,5 @@ export function createKeyboardGuards(mpIsMobile, mpSessionsOf, getInputTriggers)
   	};
   }
 
-  return { setupComposerKeyboardGuard, setupTriggerMenuAutoDismiss, setupKeepFocusGuard };
+  return { setupComposerKeyboardGuard, setupTriggerMenuAutoDismiss, setupKeepFocusGuard, mpTriggerController };
 }

@@ -1,0 +1,29 @@
+<resources>
+    <style name="Theme.DSH.Wanjian" parent="Theme.DSH">
+        <item name="android:statusBarColor">#74799F</item>
+        <item name="android:navigationBarColor">#FFFBF5</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">@drawable/boot_background</item>
+    </style>
+    <style name="BootTool">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">#293E60</item>
+        <item name="android:drawablePadding">14dp</item>
+        <item name="android:drawableEnd">@drawable/wanjian_arrow</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <string name="boot_tools">启动工具</string>
+    <string name="boot_close">关闭启动工具</string>
+    <string name="boot_welcome">欢迎回来</string>
+    <string name="boot_waking">正在唤醒小啾</string>
+    <string name="boot_extract">正在解包引擎 · %1$d%%</string>
+    <string name="boot_preparing">正在准备工作区</string>
+    <string name="boot_ready">工作区准备好了</string>
+</resources>

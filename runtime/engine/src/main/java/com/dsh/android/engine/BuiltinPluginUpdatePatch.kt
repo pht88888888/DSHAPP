@@ -117,10 +117,10 @@ function updateRefusal(bundle, name, profile) {
 """.trimIndent(),
         "\t\tinstalled,\n\t\tparsed\n\t};\n}" to "\t\tinstalled,\n\t\tparsed,\n\t\t...builtinLink === void 0 ? {} : { builtinLink }\n\t};\n}",
         "updateRefusal(bundle, bundle.name)" to "updateRefusal(bundle, bundle.name, this.profile)",
-        "updateRefusal((await this.listBundles()).find((bundle) => bundle.name === name), name)" to
-            "updateRefusal((await this.listBundles()).find((bundle) => bundle.name === name), name, this.profile)",
-        "updateRefusal((await this.listBundles()).find((item) => item.name === name), name)" to
-            "updateRefusal((await this.listBundles()).find((item) => item.name === name), name, this.profile)",
+        "updateRefusal(this.listing(new Set([name])).find((bundle) => bundle.name === name), name)" to
+            "updateRefusal(this.listing(new Set([name])).find((bundle) => bundle.name === name), name, this.profile)",
+        "updateRefusal(this.listing(new Set([name])).find((item) => item.name === name), name)" to
+            "updateRefusal(this.listing(new Set([name])).find((item) => item.name === name), name, this.profile)",
         "\t\t\tconst { enabled } = bundle;" to """
 			const { enabled } = bundle;
             // A failed removal can have deselected a still-installed local link.

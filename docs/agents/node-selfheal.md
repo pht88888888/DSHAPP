@@ -3,6 +3,8 @@
 > 本文是 [AGENTS.md](../../AGENTS.md) 的分册之一，
 索引见 [docs/agents/README.md](README.md)。
 
+> 当前内置 Node 为 `26.14.0`（Termux 包版本 `26.14.0-2`，以运行资产锁及常量为准）。下文 2026-10-11 的真机日志与损坏样本来自旧版 `26.4.0`，作为历史证据保留。
+
 ## `$PREFIX/bin/node` 损坏排查与安装校验
 
 **症状**（粉丝截图，无日志）：启动层停在
@@ -42,7 +44,7 @@ if (nodeMarker.exists() && nodeBinary.isFile) return true   // ← 内容坏掉�
 ### 做法一：`nodeIsUsable()` —— 用「能不能起来」当判据
 
 跑一次 `node --version`（约 50 ms），只有**退出码 0 且 stdout 恰好等于
-`NODE_EXECUTABLE_VERSION`（`v26.4.0`）**才算可用。有两处校验：
+`NODE_EXECUTABLE_VERSION`（`v26.14.0`）**才算可用。有两处校验：
 
 | 位置 | 时机 |
 |---|---|
