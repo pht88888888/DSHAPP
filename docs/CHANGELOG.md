@@ -12,6 +12,14 @@
 
 ---
 
+## [0.5.4] — 2026-12-14
+
+- Android 版本升至 `0.5.4` / `0.5.4-gecko`（`versionCode 118`），内置 DSH 引擎升级到 `0.3.0-rc.2`，内置啾灵互联插件升级到 `0.3.0-rc.2.1`（对外 npm 包名 `jiuling-link`，APK 内保留兼容包身份 `dsh-jiuling-link`）。
+- 启动开屏接入「晚笺」六动作动画；修复移动插件重复启停时的监听器、动画帧和定时器残留。
+- 本机构建并签名 `DSHAPP-System-0.5.4-RC2.apk` 与 `DSHAPP-Gecko-0.5.4-RC2.apk`，已上传夸克「当前最新版」；L0 全部门禁、运行资产锁与架构检查通过。
+
+---
+
 ## 2026-12-14 — 移动插件启停清理修复
 
 - 修复 `dsh-android-mobile` 重复启停时视口监听、缓存动画帧与居中 trailing 定时器未释放的问题，并在重新启用时恢复 `active` 状态；`mobile-features` 8 项全部通过。
@@ -27,7 +35,7 @@
 
 ## 2026-12-14 — 内置啾灵互联插件 0.3.0-rc.2.1
 
-- `dsh-jiuling-link` 升至 `0.3.0-rc.2.1`，`engines.dsh` 改为 `0.3.0-rc.2`，可在最新版 DSH 0.3.0-rc.2 上安装；同步内置 zip/manifest/兜底 tarball 与运行资产锁。
+- 对外 npm 包 `jiuling-link` 升至 `0.3.0-rc.2.1`（APK 内兼容包身份仍为 `dsh-jiuling-link`），`engines.dsh` 改为 `0.3.0-rc.2`，可在最新版 DSH 0.3.0-rc.2 上安装；同步内置 zip/manifest/兜底 tarball 与运行资产锁。
 - 仍作为出厂 profile bundle 默认安装并挂载（与 `dsh-core-memory` 相同），用户可在插件页关闭或替换为市场版本。
 
 ---
@@ -36,7 +44,7 @@
 
 - 将内置引擎与 WebView 兼容资产切换至 RC2；运行资产锁、native-recipe 与启动/修复版本戳同步为 `0.3.0-rc.2-native-e4f891853d1ab18`。
 - 官方依赖树仅有一个第三方版本变化（fflate 0.8.2 → 0.8.4）和一个内置包移除（dsh-cua-bundle）；全部补丁锚点与 PDF/前端补丁保持兼容，客户端壳层基线哈希同步到 RC2。
-- 本条记录代码与本地验证状态，不代表 APK 已安装或对外发布。
+- 本条记录代码与本地验证状态；对应 `0.5.4-RC2` 双包已上传夸克「当前最新版」。
 
 ## 2026-12-13 — 内置 DSH 引擎 0.3.0-rc.1 适配
 
