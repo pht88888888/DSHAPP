@@ -12,6 +12,14 @@
 
 ---
 
+## [0.3.0-rc.2.2] — 2026-12-16
+
+- Android 对外版本切换为 `0.3.0-rc.2.2` / `0.3.0-rc.2.2-gecko`，`versionCode 119`；与内置 DSH `0.3.0-rc.2` 的版本线对齐。上一版 `0.5.4`（118）保留为历史版本，升级仍由递增的 versionCode 保证，不执行卸载或清数据。
+- 内置啾灵互联插件升级为 `dsh-jiuling-link@0.3.0-rc.2.2`（对外 npm `jiuling-link@0.3.0-rc.2.2`），同步 `jiuling-link-bundle.bin`、`jiuling-link.zip`、manifest 与运行资产锁；新增按需 960/1280 WebP 预览、双端缓存、查看原图、无损下载，以及大图传输期间的心跳宽限。
+- Linux 本机 JDK 17 / SDK 35 离线构建双包成功，证书与历史发行身份一致；华为 CDY-TN90 原位安装 System 与 Gecko 均返回 `Success`。详细摘要见插件仓 `docs/0.3.0-rc.2.2-release.md`。
+
+---
+
 ## [0.5.4] — 2026-12-14
 
 - Android 版本升至 `0.5.4` / `0.5.4-gecko`（`versionCode 118`），内置 DSH 引擎升级到 `0.3.0-rc.2`，内置啾灵互联插件升级到 `0.3.0-rc.2.1`（对外 npm 包名 `jiuling-link`，APK 内保留兼容包身份 `dsh-jiuling-link`）。
