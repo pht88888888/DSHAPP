@@ -30,7 +30,7 @@ class AssetManager(val root: File) {
  fun open(name: String): java.io.InputStream { opens++; return File(root, name).inputStream() }
 }`),
     fixture('BuiltinPluginSpec.kt', `package com.dsh.android.engine
-internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName)`),
+internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName,val legacyPackage:String?=null)`),
     fixture('Log.kt', `package com.dsh.android.log
 object DshLog {
  fun i(tag:String, message:String) {}

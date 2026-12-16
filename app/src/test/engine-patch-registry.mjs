@@ -24,7 +24,7 @@ try {
   fs.writeFileSync(context, 'package android.content\nclass Context');
   const spec = path.join(tmp, 'BuiltinPluginSpec.kt');
   fs.writeFileSync(spec, `package com.dsh.android.engine
-internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName)`);
+internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName,val legacyPackage:String?=null)`);
   const runner = path.join(tmp, 'Runner.kt');
   fs.writeFileSync(runner, `package com.dsh.android.engine
 import java.io.File

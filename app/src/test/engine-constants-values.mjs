@@ -26,7 +26,7 @@ const run = (command, args) => {
 try {
   const context = put('Context.kt', 'package android.content\nclass Context');
   const spec = put('BuiltinPluginSpec.kt', `package com.dsh.android.engine
-internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName)`);
+internal data class BuiltinPluginSpec(val id:String,val packageName:String,val asset:String,val legacyDir:String?=null,val legacyPatch:String?=null,val legacyMarker:String?=null,val preferenceId:String=id,val entryId:String=packageName,val legacyPackage:String?=null)`);
   const runner = put('ConstantValues.kt', `package com.dsh.android.engine.constants
 import java.security.MessageDigest
 import java.util.Base64
