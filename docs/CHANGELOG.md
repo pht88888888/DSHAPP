@@ -12,6 +12,12 @@
 
 ---
 
+## [0.3.0-rc.2.4] — 2026-12-16
+
+- 引擎与 WebView 兼容层 v64 同步工作区 WebP 预览和查看原图；启动、修复解包戳同步更新。运行资产检查同时检查两份前端。
+- 最终构建 `a7dad61`，versionCode 121。内置 `jiuling-link@0.3.0-rc.2.3`，ZIP 与清单基于公开格式 tarball，兜底 tarball 仅增加 private 标记。不要与同版号、插件仍是 rc.2.2 的本地候选混用。
+- 夸克手工上传并回查「当前最新版」双包，旧双包归档至「历史版本/2026-12-16」。本地 SHA-256：System `9ff469c1a78780c1da16f320a999ce6078aa682fca6dda4d9b2313d596d615e3`；Gecko `60dd00099c096253489b8e94db550e120a3886b4047238c5a13e500763188458`。华为原位安装两包后摘要一致；System 复验同图 WebP 预览与 PNG 原图。未宣称完整门禁通过：L1 常量快照仍记录迁移前值，L2/L3 未跑全。
+
 ## [0.3.0-rc.2.3] — 2026-12-16
 
 - 修复 0.3.0-rc.2.2 内置插件包名错误：内置归档与 npm 一致为 `jiuling-link`，包版本 `0.3.0-rc.2.2`，私有归档仅额外带 `private: true`，内置 zip 仅额外带 `dsh.android.builtinId: jiuling-link`。修复新装设备报 `Cannot find package 'jiuling-link'`、插件未运行、设置页无啾灵互联入口。
