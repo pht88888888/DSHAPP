@@ -7,8 +7,8 @@ import java.security.MessageDigest
 
 /** The native launcher stages verified bytes only. It never reads or writes profile state. */
 internal object EmbeddedJiulingBundle {
-    const val version = "0.3.0-rc.2.2"
-    const val sha256 = "167b7d61f3217f809c52bc95e8f10ef2be483f1e14c36b0f48886144318a72f9"
+    const val version = "0.3.0-rc.2.3"
+    const val sha256 = "29520b5a1b68cf0e86940a6d4528024fb1114eab7eb3708c00ff417ffc36a4a5"
     private const val size = 444290L
     private const val asset = "jiuling-link-bundle.bin"
 
