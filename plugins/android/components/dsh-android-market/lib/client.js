@@ -565,9 +565,9 @@ window.__ModuleLoader__.load({
 				}).catch(() => {});
 				return () => { mounted = false; };
 			}, []);
-			if (!version || installed.bundles.has('dsh-jiuling-link') && status === 'idle') return null;
+			if (!version || installed.bundles.has('jiuling-link') && status === 'idle') return null;
 			const install = async () => {
-				if (installing.current || installed.phase !== 'ready' || installed.bundles.has('dsh-jiuling-link')) return;
+				if (installing.current || installed.phase !== 'ready' || installed.bundles.has('jiuling-link')) return;
 				installing.current = true;
 				setStatus('installing');
 				try {

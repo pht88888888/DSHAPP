@@ -216,7 +216,7 @@ let marketGateWarned = false;
  */
 // The route accepts a deliberate UI action. Archive identity and path come from the APK.
 const JIULING_ROUTE = '/api/dsh-android/market/embedded-jiuling';
-const JIULING_PACKAGE = 'dsh-jiuling-link';
+const JIULING_PACKAGE = 'jiuling-link';
 
 function registerEmbeddedJiuling(ctx) {
 	const archive = process.env.DSH_JIULING_LINK_BUNDLED_TARBALL;

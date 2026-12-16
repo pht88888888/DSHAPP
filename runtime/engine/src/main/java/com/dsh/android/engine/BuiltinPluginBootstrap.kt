@@ -54,8 +54,15 @@ if (input.phase === 'init') {
     const local = 'link:' + directory;
     // 用户卸载后不补依赖；registry/file/git 等用户选择始终优先。
     const owned = spec === local;
-    const first = !seen && spec === undefined;
-    if (first || owned) plan.push({ ...item, directory, marker, seen, first, local });
+    let legacyOwned = false;
+    if (item.legacyPackage) {
+      const legacyDir = path.join(input.home, 'node_modules', item.legacyPackage);
+      let legacyBuiltin = false;
+      try { legacyBuiltin = JSON.parse(fs.readFileSync(path.join(legacyDir, 'package.json'), 'utf8')).dsh?.android?.builtinId === item.id; } catch {}
+      legacyOwned = dependencies[item.legacyPackage] === 'link:' + legacyDir || legacyBuiltin;
+    }
+    const first = (!seen && spec === undefined) || (legacyOwned && spec === undefined);
+    if (first || owned || legacyOwned) plan.push({ ...item, directory, marker, seen, first, local, legacyOwned });
   }
   if (input.phase === 'plan') json(input.output, plan);
   else if (input.phase === 'register') {
@@ -148,6 +155,22 @@ if (input.phase === 'init') {
       const adapted = rows.map(row => Array.isArray(row?.insert) ? { ...row, insert: row.insert.filter(entry => !marketEntries.has(entry?.id)) } : row);
       const text = yaml.dump(adapted, { schema, noRefs: true, lineWidth: -1 });
       if (fs.readFileSync(patchFile, 'utf8') !== text) atomic(patchFile, text);
+    }
+    // 旧版内置包名 dsh-jiuling-link 与当前 cordis.patch.yml 的 name 不符；
+    // 升级时收回 App 自己的旧登记和目录，再按新包名重新登记，避免重复加载。
+    for (const item of plan) {
+      if (!item.legacyOwned || !item.legacyPackage) continue;
+      const legacyDir = path.join(input.home, 'node_modules', item.legacyPackage);
+      delete dependencies[item.legacyPackage];
+      for (let i = bundles.length - 1; i >= 0; i--) if (bundles[i] === item.legacyPackage) bundles.splice(i, 1);
+      fs.rmSync(item.marker, { force: true });
+      const registrations = manifest.dsh?.android?.builtinPlugins;
+      if (registrations && Object.hasOwn(registrations, item.id)) { delete registrations[item.id]; manifestChanged = true; }
+      if (fs.existsSync(legacyDir)) {
+        const stat = fs.lstatSync(legacyDir);
+        if (stat.isDirectory() && !stat.isSymbolicLink()) fs.rmSync(legacyDir, { recursive: true, force: true });
+      }
+      manifestChanged = true;
     }
     for (const item of plan) {
       const pkgFile = path.join(item.directory, 'package.json');

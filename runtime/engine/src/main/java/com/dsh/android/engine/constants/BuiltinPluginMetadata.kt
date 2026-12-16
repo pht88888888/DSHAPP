@@ -99,7 +99,7 @@ internal val LEGACY_ANDROID_PLUGIN_COMPONENTS = listOf(
 internal val BUILTIN_PLUGIN_BUNDLES = listOf(
     BuiltinPluginSpec("android-bundle", ANDROID_BUNDLE_PACKAGE, ANDROID_BUNDLE_ASSET),
     BuiltinPluginSpec("core-memory", CORE_MEMORY_PACKAGE, CORE_MEMORY_ASSET, CORE_MEMORY_LEGACY_DIR, CORE_MEMORY_PATCH, CORE_MEMORY_MARKER),
-    BuiltinPluginSpec("jiuling-link", JIULING_LINK_PACKAGE, JIULING_LINK_ASSET),
+    BuiltinPluginSpec("jiuling-link", JIULING_LINK_PACKAGE, JIULING_LINK_ASSET, legacyPackage = "dsh-jiuling-link"),
     BuiltinPluginSpec("preset-razor", PRESET_RAZOR_PACKAGE, PRESET_RAZOR_ASSET, PRESET_RAZOR_LEGACY_DIR, PRESET_RAZOR_PATCH, PRESET_RAZOR_MARKER, entryId = "preset-razor"),
 )
 
@@ -215,7 +215,7 @@ const val CORE_MEMORY_STAMP = ".core_memory_version"
          * 或旧解包目录，所以 spec 不需要 legacyPatch / legacyDir / legacyMarker。
          */
 const val JIULING_LINK_ASSET = "jiuling-link.zip"
-const val JIULING_LINK_PACKAGE = "dsh-jiuling-link"
+const val JIULING_LINK_PACKAGE = "jiuling-link"
 
         /** 插件市场（dsh-android-market）：资产名、包名、overlay 文件名。 */
 const val MARKET_ASSET = "market-plugin.zip"

@@ -12,6 +12,15 @@
 
 ---
 
+## [0.3.0-rc.2.3] — 2026-12-16
+
+- 修复 0.3.0-rc.2.2 内置插件包名错误：内置归档与 npm 一致为 `jiuling-link`，包版本 `0.3.0-rc.2.2`，私有归档仅额外带 `private: true`，内置 zip 仅额外带 `dsh.android.builtinId: jiuling-link`。修复新装设备报 `Cannot find package 'jiuling-link'`、插件未运行、设置页无啾灵互联入口。
+- 增加旧内置登记 `dsh-jiuling-link` → `jiuling-link` 迁移：清理 App 自有的旧依赖、bundle、marker 与旧目录后按新包名登记；内置安装资格检查、市场内置安装接口与客户端已安装检查同步改为 `jiuling-link`。
+- `EmbeddedJiulingBundle`、运行资产锁、内置 zip/manifest 同步新私有包；APK 版本升为 `0.3.0-rc.2.3` / `0.3.0-rc.2.3-gecko`，`versionCode 120`。
+- 华为 CDY-TN90 原位安装 System 返回 `Success`，启用并重启后插件以 `jiuling-link@0.3.0-rc.2.2` 运行，侧栏出现 XIAOPAN 工作区，设置页出现「啾灵互联」入口。双包已上传夸克「当前最新版」，旧 rc.2.2 双包移入历史版本；官网帮助页已同步摘要。
+
+---
+
 ## [0.3.0-rc.2.2] — 2026-12-16
 
 - Android 对外版本切换为 `0.3.0-rc.2.2` / `0.3.0-rc.2.2-gecko`，`versionCode 119`；与内置 DSH `0.3.0-rc.2` 的版本线对齐。上一版 `0.5.4`（118）保留为历史版本，升级仍由递增的 versionCode 保证，不执行卸载或清数据。

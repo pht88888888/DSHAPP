@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * 把 dsh-jiuling-link 的 npm tarball 转成 Android 出厂 profile bundle 资产。
+ * 把 jiuling-link 的 npm tarball 转成 Android 出厂 profile bundle 资产。
  *
  * ## 为什么需要这个工具
  *
  * 啾灵互联的源码在独立插件仓，本仓不接受跨仓复制源码（见 AGENTS.md 工作区分工）。
  * 但它现在和 dsh-core-memory / dsh-preset-razor 一样走 **profile bundle**：
  * APK 里的 `jiuling-link.zip` 会被 `BuiltinPluginBundles` 解包到
- * `$DSH_HOME/node_modules/dsh-jiuling-link` 并登记进 profile，用户才能在
+ * `$DSH_HOME/node_modules/jiuling-link` 并登记进 profile，用户才能在
  * 「插件 → 已安装插件」里看到并自己开关。
  *
  * 出厂包格式要求 `package.json` 声明 `dsh.android.builtinId`（启动时校验出厂身份），
@@ -22,7 +22,7 @@
  * ## 用法
  *
  * ```bash
- * node tools/build-jiuling-builtin.mjs build --bundle <dsh-jiuling-link-x.y.z.tgz>
+ * node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-x.y.z.tgz>
  * node tools/build-jiuling-builtin.mjs check                    # zip/manifest/锁一致性
  * node tools/build-jiuling-builtin.mjs check --bundle <tgz>     # 再与 tarball 逐字节复现
  * ```
@@ -46,7 +46,7 @@ import { createZip, readZip } from '../tooling/plugins/build.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const ID = 'jiuling-link';
-export const PACKAGE = 'dsh-jiuling-link';
+export const PACKAGE = 'jiuling-link';
 export const ASSET = 'jiuling-link.zip';
 export const MANIFEST = 'jiuling-link.manifest.json';
 export const ASSETS = join(ROOT, 'app/src/main/assets');

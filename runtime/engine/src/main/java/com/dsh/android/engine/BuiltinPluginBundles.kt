@@ -22,6 +22,7 @@ internal data class BuiltinPluginSpec(
     val legacyMarker: String? = null,
     val preferenceId: String = id,
     val entryId: String = packageName,
+    val legacyPackage: String? = null,
 )
 
 /** 出厂包位于 profile workspace 之外；用户的 registry 依赖和开关始终优先。 */
@@ -167,6 +168,7 @@ internal class BuiltinPluginBundles(
             put("id", spec.id)
             put("packageName", spec.packageName)
             put("entryId", spec.entryId)
+            put("legacyPackage", spec.legacyPackage)
             put("legacyDir", spec.legacyDir)
             put("legacyPatch", spec.legacyPatch)
             put("legacyMarker", spec.legacyMarker)
