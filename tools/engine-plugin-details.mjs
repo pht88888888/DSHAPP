@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 
 // Runtime contract: a declared localized detail is mandatory (no README fallback).
 // Parse USTAR prefix + name exactly as the Android installer does, without extracting files.
-export function checkEngineDetails(compressed) {
+export function readEnginePluginFiles(compressed) {
   const tar = gunzipSync(compressed, { maxOutputLength: 512 * 1024 * 1024 });
   const files = new Map();
   for (let offset = 0; offset + 512 <= tar.length;) {
@@ -24,7 +24,11 @@ export function checkEngineDetails(compressed) {
     }
     offset += Math.ceil(size / 512) * 512;
   }
-  return validatePluginDetails(files);
+  return files;
+}
+
+export function checkEngineDetails(compressed) {
+  return validatePluginDetails(readEnginePluginFiles(compressed));
 }
 
 export function validatePluginDetails(files) {

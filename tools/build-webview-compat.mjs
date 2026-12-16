@@ -7,8 +7,8 @@
  *
  * ── 用法 ────────────────────────────────────────────────────────────────
  *
- *   node tools/build-webview-compat.mjs                      # 默认 chrome73 / v63
- *   node tools/build-webview-compat.mjs --target chrome73 --compat-version 63
+ *   node tools/build-webview-compat.mjs                      # 默认 chrome73，版本由本脚本统一指定
+ *   node tools/build-webview-compat.mjs --target chrome73 --compat-version 64
  *   node tools/build-webview-compat.mjs --dry-run            # 只报告不写 zip
  *
  * 退出码：0 = 成功，1 = 失败（构建问题），2 = 工具自身跑不起来。
@@ -57,7 +57,7 @@ const TARGET = argOf('target', 'chrome73');
 //      （前端产物 `index-CN7NIWNw.js` → `index-BgUyXZcc.js`、`vendor-DcuzkuQH.js`
 //      → `vendor-BUMdD3V7.js`，`index-BxpfOGf3.css` 已移除），`mobileui/` 未变。
 //      同理：不 +1 则设备上戳相等而整份跳过，降级内核仍跑旧前端。
-const COMPAT_VERSION = argOf("compat-version", "63");
+const COMPAT_VERSION = argOf("compat-version", "64");
 const DRY_RUN = process.argv.includes('--dry-run');
 
 const ENGINE_BIN = resolve(ROOT, argOf('engine-bin', 'app/src/main/assets/engine.bin'));

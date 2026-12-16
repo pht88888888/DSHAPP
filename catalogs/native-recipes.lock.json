@@ -172,7 +172,7 @@
     {
       "id": "engine",
       "runtimeAssetId": "engine",
-      "observedArtifactSha256": "e4f891853d1ab1873e20fbd4c17507788a0454dc4264b178d1e3f2e62649977e",
+      "observedArtifactSha256": "64967bfc23e0bd5beebe8fd22bc43fba7fc73c2b93a6d33da2925463546d0417",
       "upstream": {
         "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.2.tgz",
         "version": "0.3.0-rc.2",

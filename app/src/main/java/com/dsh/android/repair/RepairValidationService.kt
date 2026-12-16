@@ -157,7 +157,7 @@ class RepairValidationService : Service() {
         super.onDestroy()
     }
     companion object {
-        const val ASSET_STAMP = "0.3.0-rc.2-native-e4f891853d1ab18"
+        const val ASSET_STAMP = "0.3.0-rc.2-native-64967bfc23e0bd5"
         private const val CHANNEL = "dsh-target-validation"
         private const val NOTIFICATION = 7014
     }

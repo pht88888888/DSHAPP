@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [string]$Target = "chrome73",
-    [string]$CompatVersion = "63",
+    [string]$CompatVersion,
     [string]$EngineBin = "app/src/main/assets/engine.bin",
     [string]$OutZip = "app/src/main/assets/webview-compat.zip",
     [switch]$DryRun
@@ -13,10 +13,10 @@ $nodeCommand = Get-Command node -ErrorAction Stop
 $builderArgs = @(
     (Join-Path $PSScriptRoot "build-webview-compat.mjs"),
     "--target", $Target,
-    "--compat-version", $CompatVersion,
     "--engine-bin", $EngineBin,
     "--out-zip", $OutZip
 )
+if ($CompatVersion) { $builderArgs += @("--compat-version", $CompatVersion) }
 if ($DryRun) { $builderArgs += "--dry-run" }
 & $nodeCommand.Source @builderArgs
 exit $LASTEXITCODE

@@ -15,10 +15,10 @@ APK 插件由 [组件清单](../../catalogs/plugin-components.json) 与统一构
 
 | 改了什么 | 必须改 |
 |---|---|
-| `mobile-ui.zip` 内容 | `EngineConstants.MOBILE_UI_VERSION`（现 `1.0.0-130`）**且**重跑 `tools/build-webview-compat.mjs`（Linux）/ `.ps1`（Windows）并 bump `--compat-version` / `-CompatVersion`（现 `63`，见 ⑯）。**漏跑这一步的后果是「插件整份被旧降级产物覆盖」**：设备上 `已安装移动端 UI 插件 1.0.0-114` 照打，页面跑的却是上一版 |
+| `mobile-ui.zip` 内容 | `EngineConstants.MOBILE_UI_VERSION`（现 `1.0.0-130`）**且**重跑 `tools/build-webview-compat.mjs`（Linux）/ `.ps1`（Windows）并 bump `--compat-version` / `-CompatVersion`（现 `64`，见 ⑯）。**漏跑这一步的后果是「插件整份被旧降级产物覆盖」**：设备上 `已安装移动端 UI 插件 1.0.0-114` 照打，页面跑的却是上一版 |
 | `dsh-bridge/content.js` 内容 | `app/src/gecko/assets/dsh-bridge/manifest.json` 的 `version`（现 `1.0.15`），否则 GeckoView 继续用旧扩展（见 ⑦.7） |
 | `node-runtime.bin` 内容 | `TermuxBootstrap.NODE_VERSION`（`26.14.0-2`） |
-| `engine.bin` 内容 | 同步 `MainActivity` 与 `RepairValidationService` 的 `assetStamp`（`0.3.0-rc.2-native-e4f891853d1ab18`），更新运行资产锁与引擎配方摘要，并重新生成 WebView 兼容资产 |
+| `engine.bin` 内容 | 同步 `MainActivity` 与 `RepairValidationService` 的 `assetStamp`（`0.3.0-rc.2-native-64967bfc23e0bd5`），更新运行资产锁与引擎配方摘要，并重新生成 WebView 兼容资产 |
 | `pnpm-android-arm64.zip` 内容 | `EngineManager.PNPM_VERSION`（`11.28.3`） |
 | `adb-wireless-arm64.zip` | 无需改（判据是 `bin/adb` 非空 + 完整性哨兵 `.extracted`，见 ⑪.1） |
 | `node-addon-android-arm64.zip` | 无需改（只查文件存在且非空） |
