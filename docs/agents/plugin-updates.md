@@ -63,3 +63,7 @@ DSH_ENGINE_PACKAGE=<engine>/node_modules/@deepseek-ai/dsh/package.json \
 远程插件不属于 APK 出厂组件清单。正式开发、测试与发包进入[独立仓库](https://github.com/pht88888888/dsh-jiuling-remote-plugins)对应的 `dsh-remote-mobile`、`dsh-remote-desktop`；先核对真实 npm 发布 tarball，再评估候选源码，流程与未解决差异见[来源审计](../architecture/remote-plugin-provenance.md)。
 
 本仓 `remote-plugin/mobile`、`remote-plugin/desktop` 为 reference-only 历史副本，不是安装、测试、打包或发布入口。保留旧差异证据及独有 `pair-server` 和历史集成测试，不能随目录退役一并删除。审计时 npm 精确版本为 mobile 1.2.105、desktop 1.0.56；独立 master 虽然版本号相同，仍有 8 项发布运行文件差异，两个 npm gitHead 在独立仓库不可解析。最新版本必须重新查询，不用旧副本或同版本源码覆盖真实发布基线。
+
+## 啾灵互联独立插件
+
+啾灵互联由独立 npm 包提供，不属于 Android 14 个组件的聚合 bundle。2026-12-28 发布的 `jiuling-link@0.4.0-rc.1.1` 使用 `next` 标签，目标 DSH `0.4.0-rc.1`。System / Gecko APK 同时嵌入该版本的更新后备归档。手机端显示“暂无工作区”时，需在桌面按设备核验授权并明确选择共享范围。该字样本身不表示远端离线。双端验收记录见 [DSH 0.4.0-rc.1 与啾灵互联验证](../history/2026-12-28-dsh-040-link.md)。
