@@ -29,8 +29,8 @@ android {
         // 一升到 29 就会全线 Permission denied。Termux 官方 App 同样停在 28。
         targetSdk = 28
         // 版本身份保持既有发行值；历史记录见 docs/history/gradle-version-notes.md。
-        versionCode = 124
-        versionName = "0.4.4-rc.2.2"
+        versionCode = 125
+        versionName = "0.4.4-rc.2.3"
 
         // 只支持 arm64-v8a：内置的引擎资产与 Termux bootstrap 都是 arm64 架构
         ndk {

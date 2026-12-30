@@ -276,15 +276,18 @@
       "id": "jiuling-link-bundle",
       "path": "app/src/main/assets/jiuling-link-bundle.bin",
       "apkEntry": "assets/jiuling-link-bundle.bin",
-      "bytes": 477336,
-      "sha256": "7ef5be4ed7b27030035ec14d980391fbfeed8c4557b06b46445d59a8fb432ce1",
+      "bytes": 478945,
+      "sha256": "26859b2c55b519574e7bf85f3959789aae75a907709ae4c19cdc7f689ccc3673",
       "source": {
+        "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.2"
+        "version": "0.4.4-rc.2.3",
+        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
+        "bytes": 480729
       },
       "build": {
         "status": "source-recipe",
-        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.2.tgz <output>；保留 npm 包名 jiuling-link，仅增加 private 标记。已发布 npm next。",
+        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.3.tgz <output>；仅增加 private 标记。基于独立仓 main f8b68a7ebad40ecbfb4178089d5c2861fa2885b1 的本地构建，构建时未发布 npm。",
         "abi": null
       }
     },
@@ -292,18 +295,18 @@
       "id": "jiuling-link-zip",
       "path": "app/src/main/assets/jiuling-link.zip",
       "apkEntry": "assets/jiuling-link.zip",
-      "bytes": 2199601,
-      "sha256": "de00f795299a83da9cc26173f42ee94d292664841ef72ebafd8785b65d5f8765",
+      "bytes": 2205037,
+      "sha256": "332e489c20b0ef33a2ff1262cdae51c594aa1e53d9b68f0b180e298e153698c7",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.2",
-        "sha256": "0cf4dec4d5bdf678efd52241977ef2dc00f2f429a1b25f5763ead67574437254",
-        "bytes": 479152
+        "version": "0.4.4-rc.2.3",
+        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
+        "bytes": 480729
       },
       "build": {
         "status": "source-recipe",
-        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.2.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
+        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.3.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
         "abi": null
       }
     },
@@ -312,13 +315,13 @@
       "path": "app/src/main/assets/jiuling-link.manifest.json",
       "apkEntry": "assets/jiuling-link.manifest.json",
       "bytes": 12345,
-      "sha256": "582678f7ac60d5812afa9f628aefab037aa9bef575129ed99db2dae46f79ed2d",
+      "sha256": "df57cb61e1c7680d3326e5680db1fc02bfc39c9400a51dc3481ecc42071bc038",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.2",
-        "sha256": "0cf4dec4d5bdf678efd52241977ef2dc00f2f429a1b25f5763ead67574437254",
-        "bytes": 479152
+        "version": "0.4.4-rc.2.3",
+        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
+        "bytes": 480729
       },
       "build": {
         "status": "source-recipe",
