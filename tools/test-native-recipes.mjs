@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { loadRecipes, ROOT, validateRecipes } from './check-native-recipes.mjs';
 import { buildNative } from '../native/build.mjs';
@@ -10,7 +10,11 @@ const { lock } = loadRecipes();
 const clone = () => structuredClone(lock);
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'dsh-native-recipes-'));
-  t.after(() => { assert.ok(resolve(root).startsWith(resolve(tmpdir()) + '/dsh-native-recipes-')); rmSync(root, { recursive: true, force: true }); });
+  t.after(() => {
+    assert.equal(dirname(resolve(root)), resolve(tmpdir()));
+    assert.match(basename(root), /^dsh-native-recipes-[a-zA-Z0-9]{6}$/);
+    rmSync(root, { recursive: true, force: true });
+  });
   for (const path of ['LICENSE', lock.runtimeAssetLock, ...lock.recipes.map(recipe => recipe.source.path)]) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(join(ROOT, path), join(root, path));

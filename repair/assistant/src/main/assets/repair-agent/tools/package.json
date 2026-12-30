@@ -6,5 +6,5 @@
   "description": "Scoped DSH task repair tools; asynchronous validation and user-only final UI entry",
   "exports": { ".": "./index.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
   "files": ["index.js", "mailbox.js", "contract.js", "settings.js", "settings-policy.js", "locale/*.json", "icon.svg"],
-  "engines": { "dsh": "0.3.0-rc.2" }
+  "engines": { "dsh": "0.4.0-rc.2" }
 }

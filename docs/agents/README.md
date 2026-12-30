@@ -1,13 +1,12 @@
 # docs/agents 索引
 
 现行 Android 平台与开发分册；完整导航见[文档总索引](../README.md)。
-根目录的 [AGENTS.md](../../AGENTS.md) 只留**必读硬约束 + 构建命令 + 本索引**；
-细节全在这里，按需检索，不要整份读。
+仓库约束与委派规则见 [AGENTS.md](../../AGENTS.md)。首次构建或迁移工作区，先按[构建分册](build-and-ship.md)配置工具链和依赖，再按[资产分册](regen-assets.md)检查未入库的运行资产。
 
 | 文件 | 主题 | 一句话 |
 |---|---|---|
 | [constraints.md](constraints.md) | 两条硬约束 | 包名 15 字符、targetSdk ≤ 28。改错不报错但真机必炸 |
-| [build-and-ship.md](build-and-ship.md) | 构建、发行与发布 | gradle 任务、签名、夸克网盘上传与版本整理 |
+| [build-and-ship.md](build-and-ship.md) | 构建、发行与发布 | Windows 与 Linux/macOS 环境、Gradle 任务、签名及发布入口 |
 | [platform-android.md](platform-android.md) | android 平台适配总览 | 为什么 Node 在 Android 上是 android 而不是 linux |
 | [link-compat.md](link-compat.md) | ③ SELinux 不给 link 权限 | LD_PRELOAD 转译层：为什么必须转译、转译语义、降级路径 |
 | [directory-picker.md](directory-picker.md) | ③.5 目录选择器只在**一棵**树里走 | HOME 下的入口链接接上手机存储 |
@@ -47,7 +46,7 @@
 
 ## 历史档案
 
-2026-12-28 的 DSH 0.4.0-rc.1 与啾灵互联 0.4.0-rc.1.1 构建、测试及双端限制见[验证记录](../history/2026-12-28-dsh-040-link.md)。
+2026-12-29 的 DSH 0.4.0-rc.2、啾灵互联 0.4.4-rc.2.1 与 Android 0.4.4-rc.2.1 构建见[验证记录](../history/2026-12-29-dsh-040-rc2.md)。2026-12-28 的 DSH 0.4.0-rc.1 与啾灵互联 0.4.0-rc.1.1 构建、测试及双端限制见[验证记录](../history/2026-12-28-dsh-040-link.md)。
 
 退休能力、旧设计和特定个人环境集中在[历史档案索引](../history/README.md)，不作现行要求：
 

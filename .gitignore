@@ -4,6 +4,7 @@ build/
 .kotlin/
 node_modules/
 local.properties
+/AGENTS.local.md
 .local/
 
 # 签名与凭据：保留兼容旧位置的规则，不提交本机文件

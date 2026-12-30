@@ -67,18 +67,18 @@ APK 内置 Termux 环境跑一个 Node，Node 上跑 DSH 引擎，再用 WebView
 
 ## 从源码构建
 
+首次构建或跨系统迁移时，先按[构建分册](docs/agents/build-and-ship.md)配置 JDK 17、Android SDK 35 和 Node.js 24，再[安装构建工具并核对运行资产](docs/agents/regen-assets.md)。以下命令从仓库根目录执行。
+
 ```bash
 bash gradlew :app:assembleSystemDebug --console=plain
 bash gradlew :app:assembleGeckoDebug --console=plain
 ```
 
-PowerShell：
+Windows x64 下，每次打开新的 PowerShell 窗口都要指定本机的 esbuild。
 
 ```powershell
-$env:JAVA_HOME = "<你的 JDK 17 路径>"
-
-.\gradlew.bat :app:assembleSystemDebug --console=plain   # → app\build\outputs\apk\system\debug\
-.\gradlew.bat :app:assembleGeckoDebug --console=plain    # → app\build\outputs\apk\gecko\debug\
+$env:DSH_ESBUILD_BINARY = (Resolve-Path '.\tools\node_modules\@esbuild\win32-x64\esbuild.exe').Path
+.\gradlew.bat :app:assembleSystemDebug :app:assembleGeckoDebug --console=plain
 ```
 
 **环境**：JDK 17 · AGP 8.8.2 · Kotlin 2.0.21 · Gradle 8.13 · compileSdk 35 · minSdk 26

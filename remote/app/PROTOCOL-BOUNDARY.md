@@ -4,7 +4,7 @@ The native application has a dedicated Android package identity, defined in its 
 
 ## Existing source of truth
 
-Jiuling Link v1 is specified by the plugin repository's [`protocol/README.md`](../../../dsh-jiuling-remote-lab/protocol/README.md) and implemented in its `protocol/`, `host/wire.mjs`, `desktop/protocol.mjs`, and `desktop/index.mjs`. This Android repository must not fork those JS files. The Android endpoint needs a reviewed Kotlin implementation interoperable with the same wire contract, with cross-endpoint fixtures owned by the plugin project or a versioned protocol artifact.
+Jiuling Link v1 is specified by `protocol/README.md` in the separate `dsh-jiuling-remote-lab` repository and implemented in its `protocol/`, `host/wire.mjs`, `desktop/protocol.mjs`, and `desktop/index.mjs`. This Android repository must not fork those JS files. The Android endpoint needs a reviewed Kotlin implementation interoperable with the same wire contract, with cross-endpoint fixtures owned by the plugin project or a versioned protocol artifact.
 
 The current transport uses an outer verified WSS relay, then an inner TLS 1.3 channel (`ALPN dsh-link-v1`) with P-256 endpoint identities, pinned SPKI, one-use invitation proof, mutual peer authentication, explicit desktop approval, and a fresh reconnect route. A bearer-only shortcut, trust-all TLS, relay-issued identity, phone-side desktop authorization, or logging invitation/private-key material is not compatible and must not ship.
 

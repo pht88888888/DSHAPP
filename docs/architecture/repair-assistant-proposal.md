@@ -4,7 +4,7 @@
 
 **当前方向与实现状态：** 用户已纠正为完整复制原版 DSH Android，只增加救援能力，不裁剪原界面、插件、工具、设置或启动流程。当前助手 `0.3.0` 直接编译原 app 源码/资源/主 Manifest，复用全部模块、System WebHost 和正常 EngineManager；仅追加设置中的救援入口、预设/九工具与 native 授权桥。独立 UID 和私有数据仍隔离。`0.2.0` 裁剪版曾有旧门禁通过但实际 Web 因 fileUpload/sessions/uiWorkspace 依赖断裂失败，旧报告不作为新版本证据。本轮中间三 release 构建通过，29 个原 assets/lib 条目相同（排除构建生成的 dexopt/baseline profile），助手比对应 System 约多 60 KB；这不是最新产物最终数字。生产原生授权流在窄 Android stubs 上有局部测试，含首次点击及授权返回先于恢复，准确新计数看最终报告，不是设备证据。完整 Web smoke、最终绑定 L1/L2 和真实 AI/设备修复待本轮报告；L0 既有 mobile 定时器与 npm pack 失败保留。无本轮安装或新上传。
 
-**本文仍含完整目标，不能把下文全部当作现状。** 新增跨包 broker 只开放目标现有 `engine/node_modules/@deepseek-ai/dsh/lib/` 下严格 UTF-8 `.js`，单文件 128 KiB；没有一般 profile/插件/native/lib/二进制修复、多文件事务、完整原始日志或隔离候选执行。每次 broker 激活/回退需原生确认，新 grant 不自动开放旧备份。[repair patch](<../../repair/assistant/src/main/assets/repair-agent/repair.patch.yml>)现在只是追加层，不关闭原服务或限制整个 Agent 工具集合；原模型设置/ConfigEditor 和通用工具保持原样。完整原版的 shell、插件及用户另授 Root/Shizuku/ADB 能力可能绕过 broker，不承诺强制沙箱或所有跨包改动都经过 broker 确认；普通 UID 则不能直接访问另一 App 私有目录。同 UID 通用工具可读取助手信箱并仿造请求，Agent/epoch 绑定只防无意的旧请求跨目标，不是恶意同 UID 代码隔离。准确能力、构建入口和待验项见[实现与验收说明](<../agents/repair-assistant.md>)。
+**本文仍含完整目标，不能把下文全部当作现状。** 新增跨包 broker 只开放目标现有 `engine/node_modules/@deepseek-ai/dsh/lib/` 下严格 UTF-8 `.js`，单文件 128 KiB；没有一般 profile/插件/native/lib/二进制修复、多文件事务、完整原始日志或隔离候选执行。每次 broker 激活/回退需原生确认，新 grant 不自动开放旧备份。[repair patch](<../../repair/assistant/src/main/assets/repair-agent/repair.patch.yml>)现在只是追加层，不关闭原服务或限制整个 Agent 工具集合；原模型设置/ConfigEditor 和通用工具保持原样。完整原版的 shell、插件及用户另授 Root/Shizuku/ADB 能力可能绕过 broker，不承诺强制沙箱或所有跨包改动都经过 broker 确认；普通 UID 则不能直接访问另一 App 私有目录。同 UID 通用工具可读取助手信箱并仿造请求，Agent/epoch 绑定只防无意的旧请求跨目标，不是恶意同 UID 代码隔离。准确能力、构建入口和待验项见[实现与验收说明](../agents/repair-assistant.md)。
 
 ## 1. 一个助手，两个修复目标
 
@@ -41,7 +41,7 @@
 
 ## 4. 应用、验证和失败回退
 
-- 完整协议目标围绕通用文件变更集而非故障菜单：`capabilities` / `status`、受限目录和文件读取、`stageChanges` / `applyChanges`、`jobStatus` / `rollback`、启动验证状态与导出；拟采用元数据和受限流句柄。当前九个工具的精确命名见[现状说明](<../agents/repair-assistant.md#当前源码能力>)，仅传有大小/深度上限的 JSON（Binder 使用 UTF-8 ByteArray，转义后 payload 最多 768 KiB），不提供任意目录流或日志导出；不要将提案中的接口名当作已实现 API。撤销后拒绝新操作，已经交付给助手的数据无法收回。
+- 完整协议目标围绕通用文件变更集而非故障菜单：`capabilities` / `status`、受限目录和文件读取、`stageChanges` / `applyChanges`、`jobStatus` / `rollback`、启动验证状态与导出；拟采用元数据和受限流句柄。当前九个工具的精确命名见[现状说明](../agents/repair-assistant.md#当前源码能力)，仅传有大小/深度上限的 JSON（Binder 使用 UTF-8 ByteArray，转义后 payload 最多 768 KiB），不提供任意目录流或日志导出；不要将提案中的接口名当作已实现 API。撤销后拒绝新操作，已经交付给助手的数据无法收回。
 - **先停写，再留原件，再提交。** 主启动、残留 Node 进程、后台导入和维护操作共用跨进程协调。拿到锁不等于确认 Node 已停；当前正常启动锁覆盖整个 start 至 Node `waitFor`，提交/回退另要求主进程已退出，并扫描同 UID `/proc` 拒绝 Node/engine 命令行和未知状态，防止孤儿进程继续执行。原生一次性确认可请求窄范围 SIGTERM：只关闭复核 UID/PID/启动身份的精确主进程 argv 或精确 Node 可执行文件及目标引擎参数，必须提示请求、终端和未保存操作可能中断；不使用 forceStop/SIGKILL，不碰无关 Node。关闭后仍须通过锁与静止检查，不能确认时只允许读和准备副本，不许覆盖，候选保留。特别要协调 [`applyPendingDataImport`](<../../app/src/main/java/com/dsh/android/core/DshApplication.kt#L183-L215>)。提交前重查目标版本和原摘要；不接受过时计划或路径越界。不能直接套用[普通解包器先删旧目录再重命名的步骤](<../../runtime/engine/src/main/java/com/dsh/android/engine/EngineAssetInstaller.kt#L99-L104>)。
 - 当前源码只实现按 grant 分区的单文件 journal 和一次性原生确认，不是下述多文件事务。旧 grant 到期后，新 grant 不能自动列出或回退旧备份，亦无独立原生历史备份恢复入口；不能承诺跨授权随时回退，需后续明确恢复流程。
 - 完整目标中候选与回退点留在同一文件系统；持久化请求 ID、旧状态和提交阶段。单文件原子替换不等于多文件事务：在整个改动集发布或回卷之前，阻止正常启动读到混合状态。进程死亡、空间不足、取消或重复提交都不得丢失原件；回滚遇到相同范围的新修改时报告冲突，不覆盖新文件。记录修改摘要、原因和结果，不在审计日志里复制密钥或文件正文。

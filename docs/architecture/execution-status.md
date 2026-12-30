@@ -49,9 +49,9 @@ sourceSnapshot 包含本台账与架构文档。source-record 后冻结源码文
 
 授权改为 30 分钟空闲租约：真实用户交互或已绑定 Agent 活动才形成续租依据，轮询/页面存在/定时器本身不算活动；前台服务有持续通知和停止操作，不以 sticky 自动恢复授权。停止、到期、重启及双方安装身份变化须拒绝旧 grant。
 
-用户实际0.4.0读/list正常、全部stage失败，已证实该版没有通过完整修复验收。0.4.1新增私有hardlink拒绝兼容及fstatvfs、固定阶段/errno脱敏诊断与目标实现标记，保留O_EXCL无覆盖和目录fsync要求；主机注入拒绝已形成红绿回归，不代表取得设备真实errno或实际恢复。详细边界见[0.4.1修正](<../agents/repair-assistant.md#041读取正常但所有候选暂存失败的修正>)。
+用户实际0.4.0读/list正常、全部stage失败，已证实该版没有通过完整修复验收。0.4.1新增私有hardlink拒绝兼容及fstatvfs、固定阶段/errno脱敏诊断与目标实现标记，保留O_EXCL无覆盖和目录fsync要求；主机注入拒绝已形成红绿回归，不代表取得设备真实errno或实际恢复。详细边界见[0.4.1修正](../agents/repair-assistant.md#041读取正常但所有候选暂存失败的修正)。
 
-**此前完整原版接入已有中间三 release 构建；当前0.4.1故障修正的最终绑定门禁、完整 Web smoke 和设备修复结论仍待新报告。** 中间助手约 137,769,103 bytes，对应 System 137,708,664 bytes，差约 60 KB；29 个原 assets/lib 条目逐字节相同，不把构建生成的 dexopt/baseline profile 作为固定资产。这不是最新资产或最终 APK 数字。原生流在 Android 窄 stubs 上执行生产逻辑的局部场景通过，含首次点击与授权返回早于恢复；准确新计数看最终报告，不是设备或像素证据。绑定 epoch 与每 Agent 状态防止无意的旧请求跨目标，仍需设备验收；同 UID 通用工具能查看私有信箱并仿造请求，不能把此绑定描述成恶意同 UID 代码隔离。原 broker/锁/进程策略局部证据及确定 shebang fixture 只证明各自范围，不是 AI 自主修复。L0 mobile 定时器及 npm pack 既有失败仍须保留，不宣称全绿。新的[追加层](<../../repair/assistant/src/main/assets/repair-agent/repair.patch.yml>)不再关闭原服务；旧三 namespace 设置保护与 repair-only 工具限制已不适用。最终状态从主集成仓库外报告读取，冻结后不回填改源码。[完整提案](<repair-assistant-proposal.md>)与[操作和设备待验项](<../agents/repair-assistant.md>)分别保留目标与现状；本轮未安装、清数据或新上传，历史上传授权不自动覆盖本轮。
+**此前完整原版接入已有中间三 release 构建；当前0.4.1故障修正的最终绑定门禁、完整 Web smoke 和设备修复结论仍待新报告。** 中间助手约 137,769,103 bytes，对应 System 137,708,664 bytes，差约 60 KB；29 个原 assets/lib 条目逐字节相同，不把构建生成的 dexopt/baseline profile 作为固定资产。这不是最新资产或最终 APK 数字。原生流在 Android 窄 stubs 上执行生产逻辑的局部场景通过，含首次点击与授权返回早于恢复；准确新计数看最终报告，不是设备或像素证据。绑定 epoch 与每 Agent 状态防止无意的旧请求跨目标，仍需设备验收；同 UID 通用工具能查看私有信箱并仿造请求，不能把此绑定描述成恶意同 UID 代码隔离。原 broker/锁/进程策略局部证据及确定 shebang fixture 只证明各自范围，不是 AI 自主修复。L0 mobile 定时器及 npm pack 既有失败仍须保留，不宣称全绿。新的[追加层](<../../repair/assistant/src/main/assets/repair-agent/repair.patch.yml>)不再关闭原服务；旧三 namespace 设置保护与 repair-only 工具限制已不适用。最终状态从主集成仓库外报告读取，冻结后不回填改源码。[完整提案](<repair-assistant-proposal.md>)与[操作和设备待验项](../agents/repair-assistant.md)分别保留目标与现状；本轮未安装、清数据或新上传，历史上传授权不自动覆盖本轮。
 
 ## 已有局部证据
 

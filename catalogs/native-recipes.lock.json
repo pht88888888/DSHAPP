@@ -172,15 +172,15 @@
     {
       "id": "engine",
       "runtimeAssetId": "engine",
-      "observedArtifactSha256": "64967bfc23e0bd5beebe8fd22bc43fba7fc73c2b93a6d33da2925463546d0417",
+      "observedArtifactSha256": "859685380813b0567d29f93c5b4a820d09f520d5f2d5df1b40776b251d50e332",
       "upstream": {
-        "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.2.tgz",
-        "version": "0.3.0-rc.2",
-        "integrity": "sha512-BJ0uIr5IzKTt3ngON6wwzl1SNTTmU4PMFmPO3lpaxOGgfk7Mrk765Xie+Wptmm7lK9wWVs004+iVaTmuPkAM/A=="
+        "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.4.0-rc.2.tgz",
+        "version": "0.4.0-rc.2",
+        "integrity": "sha512-n5YMXGD3N7V6EtogLmrHo7zGZvLMU6NbLnDn5yFBEaZAyGocSGbWIiLa/Yr0mksP9BAbniGJtEMszHIwIQPNyg=="
       },
       "recipeStatus": "incomplete",
       "gaps": [
-        "Android USTAR archive is derived from a hoisted pnpm install, not a byte-for-byte copy of the verified npm tarball.",
+        "Android USTAR archive is derived from an npm installation with Jiuling native-shell overlays, not a byte-for-byte copy of the verified npm tarball.",
         "Full dependency lock and staging recipe are not checked into this repository.",
         "Complete transitive license inventory must be recovered before asserting source reproducibility."
       ]

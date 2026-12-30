@@ -13,6 +13,8 @@
 
 ## L0：干净检出与 PR
 
+下面的示例适用于 Linux。Windows x64 上可按[依赖安装说明](../agents/regen-assets.md#插件构建和测试依赖)准备本机依赖。[门禁脚本](../../tools/run-gates.mjs)执行架构检查时会调用 Bash，并为子进程设置 `DSH_ESBUILD_BINARY`。Windows x64 使用 `tools/node_modules/@esbuild/win32-x64/esbuild.exe`，Linux 使用 `tools/node_modules/.bin/esbuild`。
+
 ```bash
 npm ci --prefix tools --ignore-scripts --no-audit --no-fund
 npm ci --prefix plugins/android/components/dsh-android-market --ignore-scripts --no-audit --no-fund
@@ -86,7 +88,7 @@ L2 助手产物须核对 `com.dsh.fixhelp`/targetSdk 28/arm64、原 MainActivity
 
 [repair patch](<../../repair/assistant/src/main/assets/repair-agent/repair.patch.yml>)只追加救援，不再有三 namespace 设置保护或全局封闭工具限制。原模型设置/ConfigEditor 与 shell/文件/插件工具保持可用。**安全报告必须区分 broker 与完整 Agent**：同 UID 通用工具可读助手私有信箱并仿造请求，不能声称信箱对这些工具隔离；用户另授 root/ADB 等原能力也可能绕过 broker。普通助手 UID 不可直接读取目标私有目录，跨包 broker 自身仍须 native 身份、grant、范围和确认检查。每 Agent/epoch 绑定旨在拦截无意的旧对话/旧请求跨目标，不是防恶意同 UID 代码的强制安全边界。生产授权流主机测试使用 Android 窄 stubs，包含首次点击与授权返回先于恢复；不证明实际设备 UI、通知或真实网络模型保存。
 
-必须另验应用级根/分页目录、每段 128 KiB（不是整文件上限）、任意大文件流式全摘要与字节补丁、UTF-8/base64、私有配置/插件/二进制范围、新建/删除/空目录回退与原摘要约束、符号链接与越界、原生一次性确认、整个 start/Node `waitFor` 期间的引擎排他、主进程仍在或同 UID 孤儿 Node 的拒绝、`/proc` 未知状态 fail closed、原生一次性确认后窄范围 SIGTERM 的 UID/精确 argv/可执行文件/参数及 PID 启动身份复核、无关 Node 不受影响、未保存请求/终端中断警告、关闭失败不覆盖且不自动 forceStop/SIGKILL、事务边界中断/空间不足/冲突及回退；新 grant 不应访问旧 grant 备份。当前原生策略 harness 含 1 个 Node 驱动/19 个真实 Kotlin 场景（含全引擎依赖错误定位）、零跳过的局部记录；真实 Node `--check` 对损坏/修正 shebang 的 fixture 不等于 AI 自主定位编辑或 Android 修复，最终门禁必须准确保留这种证明范围。profile、通用插件及私有 native/lib/二进制已纳入同一文件范围，但链接/硬链接及 OS 只读安装区不可就地修改，后者须签名更新。多文件原子事务、数据库/WAL 逻辑修复和隔离自动试跑未实现，不能用字节回退用例宣称这些能力。跨包权限、独立引擎、真实 AI 编辑与验证、长期有活动续租/无活动到期、通知停止以及故障隔离仍需[专门设备验收](<../agents/repair-assistant.md#不能由编译替代的设备验收>)。既有八场景、旧裁剪 APK/只读联调和本轮中间构建不能自动证明新增链路；最终源码 release/门禁、完整 Web smoke 以本轮仓库外报告为准，实际模型修复和设备结果尚无通过证据。本轮未安装或新上传，不作发布结论；冻结后不回填源码文档改变摘要。
+必须另验应用级根/分页目录、每段 128 KiB（不是整文件上限）、任意大文件流式全摘要与字节补丁、UTF-8/base64、私有配置/插件/二进制范围、新建/删除/空目录回退与原摘要约束、符号链接与越界、原生一次性确认、整个 start/Node `waitFor` 期间的引擎排他、主进程仍在或同 UID 孤儿 Node 的拒绝、`/proc` 未知状态 fail closed、原生一次性确认后窄范围 SIGTERM 的 UID/精确 argv/可执行文件/参数及 PID 启动身份复核、无关 Node 不受影响、未保存请求/终端中断警告、关闭失败不覆盖且不自动 forceStop/SIGKILL、事务边界中断/空间不足/冲突及回退；新 grant 不应访问旧 grant 备份。当前原生策略 harness 含 1 个 Node 驱动/19 个真实 Kotlin 场景（含全引擎依赖错误定位）、零跳过的局部记录；真实 Node `--check` 对损坏/修正 shebang 的 fixture 不等于 AI 自主定位编辑或 Android 修复，最终门禁必须准确保留这种证明范围。profile、通用插件及私有 native/lib/二进制已纳入同一文件范围，但链接/硬链接及 OS 只读安装区不可就地修改，后者须签名更新。多文件原子事务、数据库/WAL 逻辑修复和隔离自动试跑未实现，不能用字节回退用例宣称这些能力。跨包权限、独立引擎、真实 AI 编辑与验证、长期有活动续租/无活动到期、通知停止以及故障隔离仍需[专门设备验收](../agents/repair-assistant.md#不能由编译替代的设备验收)。既有八场景、旧裁剪 APK/只读联调和本轮中间构建不能自动证明新增链路；最终源码 release/门禁、完整 Web smoke 以本轮仓库外报告为准，实际模型修复和设备结果尚无通过证据。本轮未安装或新上传，不作发布结论；冻结后不回填源码文档改变摘要。
 
 ## L3：独立设备证据
 

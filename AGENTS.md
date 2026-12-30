@@ -1,5 +1,7 @@
 # AGENTS.md — DSH Android 客户端
 
+新对话开始时，如根目录有 `AGENTS.local.md`，先读取其中的「新对话交接」一节。本机信息不入库。
+
 原有 `:app`（DSHAPP 融合版）用 Termux 运行 Node 和官方 DSH 引擎，system WebView / GeckoView 加载官方 Web GUI；移动适配走插件接缝。新增的 `:remote:app` 是另一个独立 Android 原生远程客户端，不启动手机本地引擎，AgentLoop 留在配对电脑的 DSH 运行。本机路径和设备信息只放 `AGENTS.local.md`（不入库）。
 
 ## 硬约束
@@ -11,7 +13,9 @@
 
 ## 构建、验收与发布
 
-先配置 JDK 17 和 Android SDK，准备[锁定资产](docs/agents/regen-assets.md)。工具版本以[工具链锁](catalogs/toolchain.lock.json)和 Gradle Wrapper 为准，不把本机路径或代理写入通用配置。
+先配置 JDK 17、Android SDK 35 和 Node.js 24，准备[锁定资产](docs/agents/regen-assets.md)。工具版本以[工具链锁](catalogs/toolchain.lock.json)和 Gradle Wrapper 为准，不把本机路径或代理写入通用配置。
+
+迁移工作区后先查看本机的 `AGENTS.local.md`（如有），核对当前分支、SDK 路径、插件依赖和资产。Windows x64 按[构建分册](docs/agents/build-and-ship.md)在当前终端设置 `DSH_ESBUILD_BINARY`，用 `gradlew.bat` 执行 Gradle 任务。以下命令适用于 Bash。
 
 ```bash
 bash gradlew :app:assembleSystemDebug :app:assembleGeckoDebug :remote:app:assembleDebug --console=plain

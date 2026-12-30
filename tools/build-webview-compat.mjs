@@ -8,7 +8,7 @@
  * ── 用法 ────────────────────────────────────────────────────────────────
  *
  *   node tools/build-webview-compat.mjs                      # 默认 chrome73，版本由本脚本统一指定
- *   node tools/build-webview-compat.mjs --target chrome73 --compat-version 64
+ *   node tools/build-webview-compat.mjs --target chrome73 --compat-version 67
  *   node tools/build-webview-compat.mjs --dry-run            # 只报告不写 zip
  *
  * 退出码：0 = 成功，1 = 失败（构建问题），2 = 工具自身跑不起来。
@@ -57,7 +57,7 @@ const TARGET = argOf('target', 'chrome73');
 //      （前端产物 `index-CN7NIWNw.js` → `index-BgUyXZcc.js`、`vendor-DcuzkuQH.js`
 //      → `vendor-BUMdD3V7.js`，`index-BxpfOGf3.css` 已移除），`mobileui/` 未变。
 //      同理：不 +1 则设备上戳相等而整份跳过，降级内核仍跑旧前端。
-const COMPAT_VERSION = argOf("compat-version", "64");
+const COMPAT_VERSION = argOf("compat-version", "67");
 const DRY_RUN = process.argv.includes('--dry-run');
 
 const ENGINE_BIN = resolve(ROOT, argOf('engine-bin', 'app/src/main/assets/engine.bin'));
@@ -136,7 +136,8 @@ function esbuildBinary() {
 
 function scanEsbuild(pkgDir) {
   if (!existsSync(pkgDir)) return null;
-  const candidates = [];
+  const key = `${process.platform}-${process.arch}`;
+  const candidates = [join(pkgDir, '@esbuild', key, process.platform === 'win32' ? 'esbuild.exe' : 'bin/esbuild')];
   const triples = {
     'linux-x64': ['esbuild-linux-64', 'bin/esbuild'],
     'linux-arm64': ['esbuild-linux-arm64', 'bin/esbuild'],
@@ -144,7 +145,6 @@ function scanEsbuild(pkgDir) {
     'darwin-arm64': ['esbuild-darwin-arm64', 'bin/esbuild'],
     'win32-x64': ['esbuild-win32-x64', 'esbuild.exe'],
   };
-  const key = `${process.platform === 'win32' ? 'win32' : process.platform}-${process.arch}`;
   const hit = triples[key];
   if (hit) candidates.push(join(pkgDir, hit[0], hit[1]));
   // 兜底：扫 @esbuild/* 与 esbuild-* 两种打包布局。
@@ -458,7 +458,12 @@ const zipTarget = existsSync(OUT_ZIP) ? realpathSync(OUT_ZIP) : OUT_ZIP;
 
 const tmpZip = join(work, 'out.zip');
 try {
-  execFileSync('zip', ['-r', '-X', '-q', tmpZip, '.'], { cwd: stage });
+  if (process.platform === 'win32') {
+    // Windows 自带的 bsdtar 根据 .zip 后缀选格式。逐项传根目录文件名，避免条目多出 ./ 前缀。
+    execFileSync('tar', ['-acf', tmpZip, ...readdirSync(stage)], { cwd: stage });
+  } else {
+    execFileSync('zip', ['-r', '-X', '-q', tmpZip, '.'], { cwd: stage });
+  }
 } catch (e) {
   fail(`打 zip 失败: ${e.message}`, 1);
 }

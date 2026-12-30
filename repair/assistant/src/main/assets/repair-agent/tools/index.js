@@ -10,7 +10,7 @@ import { readNativeState, evidenceNotice, deliverEvidence, writeEvidenceRoute, r
 const anchor = process.env.DSH_REPAIR_ENGINE_PACKAGE;
 if (!anchor || !isAbsolute(anchor) || resolve(anchor) !== anchor) throw new Error('REPAIR_ENGINE_ANCHOR_REQUIRED');
 const engine = JSON.parse(readFileSync(anchor, 'utf8'));
-if (engine.name !== '@deepseek-ai/dsh' || engine.version !== '0.3.0-rc.2') throw new Error('UNSUPPORTED_REPAIR_ENGINE');
+if (engine.name !== '@deepseek-ai/dsh' || engine.version !== '0.4.0-rc.2') throw new Error('UNSUPPORTED_REPAIR_ENGINE');
 const requireEngine = createRequire(anchor);
 const { defineTool } = await import(pathToFileURL(requireEngine.resolve('@deepseek-ai/dsh-tools')).href);
 const { scopeOf } = await import(pathToFileURL(requireEngine.resolve('@deepseek-ai/dsh-scope')).href);

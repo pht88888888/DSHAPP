@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
-import { resolve, dirname, join, relative, isAbsolute } from 'node:path';
+import { resolve, dirname, join, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reference, sourceSnapshot, inspectPair } from './release/inspect.mjs';
 import { checkRuntimeAssets } from './check-runtime-assets.mjs';
@@ -13,7 +13,7 @@ export const DEVICE_SCENARIOS = ['cold-start', 'keep-alive', 'web-permissions-sy
 const LEVELS = ['L0', 'L1', 'L2', 'L3'];
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const regular = path => existsSync(path) && statSync(path).isFile();
-const outside = (root, path) => { const rel = relative(root, path); return isAbsolute(rel) || rel === '..' || rel.startsWith('../'); };
+const outside = (root, path) => { const rel = relative(root, path); return isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep); };
 const quoted = value => JSON.stringify(String(value));
 
 /** Verify an independently collected report and hash every referenced raw evidence file. */
@@ -128,7 +128,8 @@ export function runGates(options) {
   if (level === 'L0') {
     execute('module-boundaries', process.execPath, ['tools/check-module-boundaries.mjs']);
     nodeTests('module-guard-behavior', ['tools/test-module-boundaries.mjs', 'tools/test-source-policy.mjs']);
-    execute('architecture', 'bash', ['tools/check-architecture.sh'], { env: { ...process.env, DSH_ESBUILD_BINARY: join(root, 'tools/node_modules/.bin/esbuild') } });
+    const esbuild = process.platform === 'win32' ? `@esbuild/win32-${process.arch}/esbuild.exe` : '.bin/esbuild';
+    execute('architecture', 'bash', ['tools/check-architecture.sh'], { env: { ...process.env, DSH_ESBUILD_BINARY: join(root, 'tools/node_modules', esbuild) } });
     nodeTests('market-official-fixtures', ['test/market.mjs'], join(root, 'plugins/android/components/dsh-android-market'), { ...process.env, DSH_MARKET_REAL_ENGINE: '0' });
     nodeTests('mobile-features', ['plugins/android/components/dsh-android-balance/test/mobile-features.mjs']);
     nodeTests('plugin-components', ['tools/test-plugin-components.mjs']);

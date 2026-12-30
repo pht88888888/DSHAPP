@@ -66,4 +66,8 @@ DSH_ENGINE_PACKAGE=<engine>/node_modules/@deepseek-ai/dsh/package.json \
 
 ## 啾灵互联独立插件
 
-啾灵互联由独立 npm 包提供，不属于 Android 14 个组件的聚合 bundle。2026-12-28 发布的 `jiuling-link@0.4.0-rc.1.1` 使用 `next` 标签，目标 DSH `0.4.0-rc.1`。System / Gecko APK 同时嵌入该版本的更新后备归档。手机端显示“暂无工作区”时，需在桌面按设备核验授权并明确选择共享范围。该字样本身不表示远端离线。双端验收记录见 [DSH 0.4.0-rc.1 与啾灵互联验证](../history/2026-12-28-dsh-040-link.md)。
+啾灵互联由独立包 `jiuling-link` 提供，不属于 Android 14 个组件的聚合 bundle。核对出厂版本时，查看[运行资产锁](../../catalogs/runtime-assets.lock.json)中 `jiuling-link-zip`、`jiuling-link-manifest` 和 `jiuling-link-bundle` 的来源与摘要。出厂 ZIP 增加 `dsh.android.builtinId`，后备归档增加 `private: true`，不能直接拿源 tarball 的摘要校验这两份产物。已有 profile 以登记的插件为先，不能只凭 APK 版本判断实际运行版本。
+
+[2026-12-30 双包](../CHANGELOG.md)内置 `jiuling-link@0.4.4-rc.2.2`（npm `next`），要求 DSH `0.4.0-rc.2`。[2026-12-29 双包候选](../history/2026-12-29-dsh-040-rc2.md)的 `.2.1` 插件没有发布到 npm，也没有新版的心跳和网络修复。
+
+手机端显示“暂无工作区”时，需在桌面按设备核验授权并明确选择共享范围。该字样本身不表示远端离线。

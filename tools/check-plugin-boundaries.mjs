@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve, join } from 'node:path';
+import { dirname, resolve, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog, prepareComponent, readEngineConstants } from '../tooling/plugins/build.mjs';
 
@@ -12,7 +12,7 @@ const json = (path) => JSON.parse(read(path));
 // 对本地静态 import 的源码闭包检查职责，拆分后的薄入口不能隐藏业务回流。
 const sourceClosure = (entry, seen = new Set()) => {
   const absolute = resolve(root, entry);
-  assert.ok(absolute.startsWith(`${root}/`), `源码越界: ${entry}`);
+  assert.ok(absolute.startsWith(root + sep), `源码越界: ${entry}`);
   if (seen.has(absolute)) return '';
   seen.add(absolute);
   const source = readFileSync(absolute, 'utf8');

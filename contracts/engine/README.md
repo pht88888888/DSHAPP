@@ -16,8 +16,8 @@ and package-lock supply schema validation without a global DSH installation.
 ## L0 — no engine archive or global installation
 
 ```sh
-npm ci --ignore-scripts --no-audit --no-fund --prefix market-plugin/dsh-android-market
-npm test --prefix market-plugin/dsh-android-market
+npm ci --ignore-scripts --no-audit --no-fund --prefix plugins/android/components/dsh-android-market
+npm test --prefix plugins/android/components/dsh-android-market
 ```
 
 Every pinned fixture hash is checked before use. This layer needs only tracked
@@ -29,7 +29,7 @@ resolve a global DSH package, or silently skip official validation.
 ```sh
 DSH_ENGINE_PACKAGE=/absolute/installed/@deepseek-ai/dsh/package.json \
 DSH_ENGINE_ARCHIVE=/absolute/engine.bin \
-npm run test:engine --prefix market-plugin/dsh-android-market
+npm run test:engine --prefix plugins/android/components/dsh-android-market
 ```
 
 Both variables are mandatory absolute paths. The installed input must have its
@@ -54,4 +54,4 @@ Refresh only after reviewing the new official version and contract changes. The
 manifest diff exposes each source/package/license hash; tests never refresh files.
 Review the shipped zod version and deliberately update the exact test dependency
 and lock if needed, then run L0 and L1. The current baseline for both inputs is
-DSH 0.3.0-rc.2 with zod 4.6.6; the test runtime is pinned to the shipped zod version.
+DSH 0.4.0-rc.2 with zod 4.6.6; the test runtime is pinned to the shipped zod version.

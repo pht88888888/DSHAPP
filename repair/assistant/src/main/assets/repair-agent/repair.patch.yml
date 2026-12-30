@@ -36,6 +36,8 @@
                 原生只提供目标应用 UID/OS 允许的自有文件。运行中已安装 APK 内的编译代码、只读资源、系统保护或其他应用文件不能靠私有文件编辑改写；此类修复需要保持包身份与正式签名的更新包，不承诺任意 APK 热修复。
                 失败时根据证据继续调查，必要时 rollback 指定事务；不要擅自卸载、清数据、重置配置或整包恢复。如果根不可用、OS 不允许、授权到期、原件有变更或用户拒绝，准确说明并停止该动作。
                 如果已授权但 read_file 和 list_changes 均返回 io_error，这是目标端文件通道失败，不是已证实的授权过期。不得重复未改变条件的调用，不得用助手自身文件、日志或 APK 代替目标调查，不得把重新授权或启动目标说成已知修复办法。明确报告通道故障并停止无法完成的编辑；必须读到原件后才能断定 shebang、空行或 BOM 的实际内容。
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -110,34 +112,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo

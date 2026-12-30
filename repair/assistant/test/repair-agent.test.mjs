@@ -10,7 +10,7 @@ import { createMailbox } from '../src/main/assets/repair-agent/tools/mailbox.js'
 import { METHODS, MAX_MESSAGE_BYTES, MAX_CHUNK_BYTES, validateArgs } from '../src/main/assets/repair-agent/tools/contract.js';
 const assets = fileURLToPath(new URL('../src/main/assets/repair-agent/', import.meta.url));
 const anchor = process.env.DSH_ENGINE_PACKAGE;
-assert.ok(anchor, 'DSH_ENGINE_PACKAGE must point to the real APK rc.1 engine package.json; no fake fallback');
+assert.ok(anchor, 'DSH_ENGINE_PACKAGE must point to the real APK rc.2 engine package.json; no fake fallback');
 const requireEngine = createRequire(resolve(anchor));
 const fromEngine = spec => import(pathToFileURL(requireEngine.resolve(spec)).href);
 process.env.DSH_REPAIR_ENGINE_PACKAGE = resolve(anchor);
@@ -128,7 +128,7 @@ async function respond(root, makeReply) {
 
 test('real rc.1 additive overlay preserves every original row and preset', async () => {
   const pkg = JSON.parse(await readFile(anchor, 'utf8'));
-  assert.equal(pkg.name, '@deepseek-ai/dsh'); assert.equal(pkg.version, '0.3.0-rc.2');
+  assert.equal(pkg.name, '@deepseek-ai/dsh'); assert.equal(pkg.version, '0.4.0-rc.2');
   const boot = await fromEngine('@deepseek-ai/dsh-app-boot');
   const profile = boot.loadProfileDirectory('dsh', assets, resolve(anchor), { userLayer: true });
   assert.deepEqual(profile.skippedBundles, []);
@@ -323,7 +323,9 @@ test('mailbox rejects oversized requests, symlink directories and obeys cancella
   await assert.rejects(createMailbox({root,timeoutMs:50}).call('stage_edit',{path:'engine/node_modules/@deepseek-ai/dsh/lib/bin.js',expected_sha256:'0'.repeat(64),content:'\u0001'.repeat(MAX_CHUNK_BYTES)}),/REQUEST_TOO_LARGE/);
   const aborted = new AbortController(); aborted.abort();
   await assert.rejects(createMailbox({root}).call('status',{}, {signal:aborted.signal}));
-  const alias=join(root,'alias'); await symlink(join(root,'request'),alias);
+  const alias=join(root,'alias');
+  // Windows directory junctions exercise the same lstat check without elevated symlink privileges.
+  await symlink(join(root,'request'),alias,process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(()=>createMailbox({root:`${root}/../elsewhere`}), /INVALID_MAILBOX_CONFIGURATION/);
   await assert.rejects(createMailbox({root:alias}).call('status',{}), /INVALID_MAILBOX_DIRECTORY/);
 }));

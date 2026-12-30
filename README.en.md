@@ -65,18 +65,18 @@ Download an APK from [Releases](../../releases) and sideload it.
 
 ## Build from source
 
+For a fresh checkout or a move between operating systems, follow the [build guide](docs/agents/build-and-ship.md) to configure JDK 17, Android SDK 35 and Node.js 24. Then [install the build tools and verify the runtime assets](docs/agents/regen-assets.md). Run the commands below from the repository root.
+
 ```bash
 bash gradlew :app:assembleSystemDebug --console=plain
 bash gradlew :app:assembleGeckoDebug --console=plain
 ```
 
-PowerShell:
+On Windows x64, set the path to the native esbuild executable in each new PowerShell session.
 
 ```powershell
-$env:JAVA_HOME = "<your JDK 17 path>"
-
-.\gradlew.bat :app:assembleSystemDebug --console=plain   # -> app\build\outputs\apk\system\debug\
-.\gradlew.bat :app:assembleGeckoDebug --console=plain    # -> app\build\outputs\apk\gecko\debug\
+$env:DSH_ESBUILD_BINARY = (Resolve-Path '.\tools\node_modules\@esbuild\win32-x64\esbuild.exe').Path
+.\gradlew.bat :app:assembleSystemDebug :app:assembleGeckoDebug --console=plain
 ```
 
 **Toolchain**: JDK 17 · AGP 8.8.2 · Kotlin 2.0.21 · Gradle 8.13 · compileSdk 35 · minSdk 26

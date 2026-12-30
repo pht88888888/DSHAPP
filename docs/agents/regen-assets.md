@@ -2,6 +2,17 @@
 
 本文是 [AGENTS.md](../../AGENTS.md) 的分册；先区分源码构建、外部资产恢复与运行生效判据。拥有旧二进制不等于已经具备完整重建配方。
 
+## 插件构建和测试依赖
+
+首次检出、切换操作系统或依赖锁更新后，用 Node.js 24 配套的 npm 在仓库根目录安装。两条命令分别按[工具锁](../../tools/package-lock.json)和[市场插件锁](../../plugins/android/components/dsh-android-market/package-lock.json)重建各自的 `node_modules`，已有匹配依赖时可跳过。
+
+```bash
+npm ci --prefix tools --include=dev --include=optional --ignore-scripts --no-audit --no-fund
+npm ci --prefix plugins/android/components/dsh-android-market --include=dev --ignore-scripts --no-audit --no-fund
+```
+
+Windows 可用 `npm.cmd` 执行相同命令。第一条安装 esbuild 及当前平台的原生程序，不要跨系统复制 `node_modules`。Windows x64 还需在运行下列插件命令或 Gradle 前[指定 esbuild.exe](build-and-ship.md#windows-x64-构建准备)。第二条为[市场插件测试](../../plugins/android/components/dsh-android-market/test/market.mjs)安装开发依赖 `zod`，运行 [L0](../runbooks/testing.md) 前需要准备。
+
 ## 组件插件与引擎兼容前端
 
 出厂插件的唯一清单是[组件 catalog](../../catalogs/plugin-components.json)，实现为[统一构建器](../../tooling/plugins/build.mjs)；[旧 tools 入口](../../tools/build-plugin-components.mjs)仅作兼容。插件规范源码放在 `plugins/android/bundle`、`plugins/android/components` 和 `plugins/standalone`，映射由 catalog 决定。
