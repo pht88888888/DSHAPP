@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.DSH.Wanjian" parent="Theme.DSH.Wanjian.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

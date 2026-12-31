@@ -1,11 +1,11 @@
 <resources>
-    <style name="Theme.DSH.Wanjian" parent="Theme.DSH">
+    <style name="Theme.DSH.Wanjian.Base" parent="Theme.DSH">
         <item name="android:statusBarColor">#74799F</item>
         <item name="android:navigationBarColor">#FFFBF5</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">@drawable/boot_background</item>
     </style>
+    <style name="Theme.DSH.Wanjian" parent="Theme.DSH.Wanjian.Base" />
     <style name="BootTool">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
