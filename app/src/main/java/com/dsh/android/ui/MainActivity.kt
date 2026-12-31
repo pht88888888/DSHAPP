@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
     private var engineBoot: Job? = null
 
     /** 资产版本戳：改了引擎内容就改这里，App 会重新解包（`-2`：engine.bin/bootstrap 经 trim-runtime-assets 裁剪）。 */
-    private val assetStamp = "0.4.0-rc.2-native-859685380813b05"
+    private val assetStamp = "0.4.0-rc.2-native-1b8100b3a3c5fa0"
 
     /**
      * 原生上传兜底通道。

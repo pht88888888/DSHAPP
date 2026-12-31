@@ -42,8 +42,8 @@
       "id": "engine",
       "path": "app/src/main/assets/engine.bin",
       "apkEntry": "assets/engine.bin",
-      "bytes": 63836216,
-      "sha256": "859685380813b0567d29f93c5b4a820d09f520d5f2d5df1b40776b251d50e332",
+      "bytes": 63836564,
+      "sha256": "1b8100b3a3c5fa019511b02d1e053261fadeb8973c95ce92c5f94af93e3e1a44",
       "source": {
         "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.4.0-rc.2.tgz",
         "version": "0.4.0-rc.2",
@@ -52,7 +52,7 @@
       },
       "build": {
         "status": "external-recipe",
-        "note": "Android USTAR archive from @deepseek-ai/dsh@0.4.0-rc.2 installed with npm --omit=dev --omit=optional (node_modules/.bin removed; no symlinks) and Jiuling native-shell overlays adapted for this engine; trimmed with tools/trim-runtime-assets.mjs. Includes WebP on-demand preview and original toggle. External staging retained.",
+        "note": "DSH 0.4.0-rc.2 trimmed Android archive with Jiuling native-shell overlays. Base 859685380813b0567d29f93c5b4a820d09f520d5f2d5df1b40776b251d50e332; replaced session controller and chat modules with output of jiuling-link 62403326436e0916ac34c72554d49347202a210f (remote session.events, visible retry and bounded external image reads); external staging retained.",
         "abi": null
       }
     },
@@ -258,8 +258,8 @@
       "id": "webview-compat",
       "path": "app/src/main/assets/webview-compat.zip",
       "apkEntry": "assets/webview-compat.zip",
-      "bytes": 9379489,
-      "sha256": "ff896ed9cbc831a9176a21926db1d148db913b5b572f269807d19bf30dc5928c",
+      "bytes": 9379625,
+      "sha256": "b89d7c5d3ba553522e1da8ca3a5bdd80832179a8ae7439567949794774744928",
       "source": {
         "location": "tools/build-webview-compat.mjs",
         "version": null,
@@ -268,7 +268,7 @@
       },
       "build": {
         "status": "source-recipe",
-        "note": "DSH 0.4.0-rc.2 WebView compatibility overlay (compat v67), built from the locked engine with WebP preview and original toggle.",
+        "note": "DSH 0.4.0-rc.2 WebView compatibility overlay (compat v67), regenerated from the locked engine including the remote history and image fixes.",
         "abi": null
       }
     },
@@ -276,18 +276,18 @@
       "id": "jiuling-link-bundle",
       "path": "app/src/main/assets/jiuling-link-bundle.bin",
       "apkEntry": "assets/jiuling-link-bundle.bin",
-      "bytes": 478945,
-      "sha256": "26859b2c55b519574e7bf85f3959789aae75a907709ae4c19cdc7f689ccc3673",
+      "bytes": 479637,
+      "sha256": "38a69e55f9f719fdff90861ef15f2502b6150731b5ddcbbc46b18e825e73392a",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.3",
-        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
-        "bytes": 480729
+        "version": "0.4.4-rc.2.4",
+        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "bytes": 481439
       },
       "build": {
         "status": "source-recipe",
-        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.3.tgz <output>；仅增加 private 标记。基于独立仓 main f8b68a7ebad40ecbfb4178089d5c2861fa2885b1 的本地构建，构建时未发布 npm。",
+        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.4.tgz <output>；仅增加 private 标记。基于独立仓 cc5b01d506cb7268d51079d2ac817b2046e95ca1 的本地构建。",
         "abi": null
       }
     },
@@ -295,18 +295,18 @@
       "id": "jiuling-link-zip",
       "path": "app/src/main/assets/jiuling-link.zip",
       "apkEntry": "assets/jiuling-link.zip",
-      "bytes": 2205037,
-      "sha256": "332e489c20b0ef33a2ff1262cdae51c594aa1e53d9b68f0b180e298e153698c7",
+      "bytes": 2206745,
+      "sha256": "81824f362be80c4262dbb271c1ed8316e10c1550bd650c06ae6960f62ee9440f",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.3",
-        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
-        "bytes": 480729
+        "version": "0.4.4-rc.2.4",
+        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "bytes": 481439
       },
       "build": {
         "status": "source-recipe",
-        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.3.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
+        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.4.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
         "abi": null
       }
     },
@@ -315,13 +315,13 @@
       "path": "app/src/main/assets/jiuling-link.manifest.json",
       "apkEntry": "assets/jiuling-link.manifest.json",
       "bytes": 12345,
-      "sha256": "df57cb61e1c7680d3326e5680db1fc02bfc39c9400a51dc3481ecc42071bc038",
+      "sha256": "79c2b664fef966f261f17c2ff56e7a81d684ea94a55e4f6849ed6d5eff1c034c",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.3",
-        "sha256": "0df4826111bb9b9b902353ab69c28fa10615155de075374e2a9fbcefeb3f66f3",
-        "bytes": 480729
+        "version": "0.4.4-rc.2.4",
+        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "bytes": 481439
       },
       "build": {
         "status": "source-recipe",
