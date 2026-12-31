@@ -1,0 +1,19 @@
+name: Release APK
+on:
+  push:
+    paths: [".github/workflows/release-apk.yml"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: releases
+          lfs: true
+      - name: Create release with APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.4-rc.2.5 --repo pht88888888/DSHAPP --target jiuling-rc51-builtin --prerelease --title "DSHAPP 0.4.4-rc.2.5" --notes "DSHAPP 0.4.4-rc.2.5 双包（System / Gecko），内置啾灵互联 jiuling-link 0.4.4-rc.2.5。首次安装推荐 System 包。" *.apk || gh release upload v0.4.4-rc.2.5 --repo pht88888888/DSHAPP --clobber *.apk
