@@ -119,7 +119,19 @@ test('actual child waitFor wakes readiness even when stdout remains owned by des
   assert.match(production,/proc\.waitFor\(\).*finally \{ readyLatch\.countDown\(\); repairExclusion\.close\(\) \}/s);
   const runtime=resolveKotlinTestRuntime();const temp=mkdtempSync(join(tmpdir(),'dsh-child-ready-'));
   try {
-    const input=join(temp,'Check.kt');writeFileSync(input,`fun main() { val proc=ProcessBuilder("sh","-c","sleep 3 & exit 7").start();val repairExclusion=java.io.Closeable {}\n${production}\ncheck(readyLatch.await(1500,java.util.concurrent.TimeUnit.MILLISECONDS));check(!proc.isAlive);println("child exit promptly wakes readiness") }`);
+    const input=join(temp,'Check.kt');writeFileSync(input,`fun main() {
+      val proc=ProcessBuilder("sh","-c","sleep 3 & exit 7").start()
+      val cacheClosed=java.util.concurrent.atomic.AtomicInteger()
+      val cacheLease: java.io.Closeable? = java.io.Closeable { cacheClosed.incrementAndGet() }
+      val released=java.util.concurrent.CountDownLatch(1)
+      val repairExclusion=java.io.Closeable { released.countDown() }
+      ${production}
+      check(readyLatch.await(1500,java.util.concurrent.TimeUnit.MILLISECONDS))
+      check(!proc.isAlive)
+      check(cacheClosed.get()==1)
+      check(released.await(1,java.util.concurrent.TimeUnit.SECONDS))
+      println("child exit promptly wakes readiness")
+    }`);
     const classes=join(temp,'classes');const compile=spawnSync(runtime.java,['-cp',runtime.classpath,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-classpath',runtime.stdlib,'-d',classes,input],{encoding:'utf8',timeout:120000});
     assert.equal(compile.status,0,compile.stderr);
     const run=spawnSync(runtime.java,['-cp',[classes,runtime.stdlib].join(delimiter),'CheckKt'],{encoding:'utf8',timeout:5000});assert.equal(run.status,0,run.stderr);assert.match(run.stdout,/promptly wakes/);

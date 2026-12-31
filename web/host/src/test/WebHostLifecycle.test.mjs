@@ -148,8 +148,13 @@ class GeckoView(context: Any) { var releases = 0; fun releaseSession() { release
 class IncomingDownload(url: String, filename: String) { var closes = 0; fun close() { closes++ } }
 
 ${system.slice(system.indexOf('private class SystemPageBridge('))}
+private class MarkdownSaveProbe {
+ var dismissals = 0
+ fun dismiss() { dismissals++ }
+}
 private class SystemFixture(val callbacks: WebHostCallbacks) {
  val context = Any()
+ val markdownSave = MarkdownSaveProbe()
  ${fields(system, [...commonFields, 'webView', 'filePathCallbackRef', 'paintPending', 'paintRequestId', 'staleRequestId'])}
  init { ${system.slice(wiringStart, wiringEnd)} }
  ${methods(system, ['onRenderProcessGone', 'postToUi', 'destroy', 'loadUrl', 'evaluateJavascript', 'awaitFirstFrame', 'resetFirstFrame', 'reload'])}
@@ -209,6 +214,7 @@ fun main(args: Array<String>) {
    h.awaitFirstFrame { frames++ }; h.resetFirstFrame()
    check(replies == 0 && frames == 0 && cancels == 1)
    check(h.webView.destroys == 1 && h.webView.removals == 1 && h.annotations.clears == 1)
+   check(h.markdownSave.dismissals == 1)
   }
   "gecko-dequeued" -> {
    val recorder = Recorder(); val h = GeckoFixture(WebHostCallbacks(recorder.bridge))
