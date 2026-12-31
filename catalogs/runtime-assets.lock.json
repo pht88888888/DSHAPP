@@ -52,7 +52,7 @@
       },
       "build": {
         "status": "external-recipe",
-        "note": "DSH 0.4.0-rc.2 local 126 regression only; original engine 1b8100b3a3c5fa019511b02d1e053261fadeb8973c95ce92c5f94af93e3e1a44; Jiuling native overlay b8106c6b9b481e90f6c07e901a3b4183f5822d42; unchanged released plugin.",
+        "note": "DSH 0.4.0-rc.2 trimmed Android archive. Base 1b8100b3a3c5fa019511b02d1e053261fadeb8973c95ce92c5f94af93e3e1a44; Jiuling native overlay b8106c6b9b481e90f6c07e901a3b4183f5822d42 removes desktop conversation tabs from compact remote sessions.",
         "abi": null
       }
     },
@@ -268,7 +268,7 @@
       },
       "build": {
         "status": "source-recipe",
-        "note": "Chrome 73, compat v67 regenerated for local 126 test engine; released plugin unchanged.",
+        "note": "DSH 0.4.0-rc.2 Chrome 73 compatibility overlay (compat v67), regenerated from the locked engine including the compact remote conversation layout.",
         "abi": null
       }
     },
@@ -277,17 +277,17 @@
       "path": "app/src/main/assets/jiuling-link-bundle.bin",
       "apkEntry": "assets/jiuling-link-bundle.bin",
       "bytes": 479637,
-      "sha256": "38a69e55f9f719fdff90861ef15f2502b6150731b5ddcbbc46b18e825e73392a",
+      "sha256": "c1964a6eabb2c345cdfe1fe528e2ad9c54ddc61b26a471b03bc18e0bd7f83645",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.4",
-        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "version": "0.4.4-rc.2.5",
+        "sha256": "4c039f860870076bb39ba363b2c0e39fd35fe03cbba5c8f6af1eec72d870fc53",
         "bytes": 481439
       },
       "build": {
         "status": "source-recipe",
-        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.4.tgz <output>；仅增加 private 标记。基于独立仓 cc5b01d506cb7268d51079d2ac817b2046e95ca1 的本地构建。",
+        "note": "python3 lab/android/native-shell/make_private_bundle.py dist/jiuling-link-0.4.4-rc.2.5.tgz <output>；仅增加 private 标记。基于独立仓 5a816d9bba23ffa992ee7aba205c67bd3f723551 的本地构建。",
         "abi": null
       }
     },
@@ -296,17 +296,17 @@
       "path": "app/src/main/assets/jiuling-link.zip",
       "apkEntry": "assets/jiuling-link.zip",
       "bytes": 2206745,
-      "sha256": "81824f362be80c4262dbb271c1ed8316e10c1550bd650c06ae6960f62ee9440f",
+      "sha256": "796ad8db1613ac63124d6b9d838ec9e702bccae8ceec7260ee718399ad993156",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.4",
-        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "version": "0.4.4-rc.2.5",
+        "sha256": "4c039f860870076bb39ba363b2c0e39fd35fe03cbba5c8f6af1eec72d870fc53",
         "bytes": 481439
       },
       "build": {
         "status": "source-recipe",
-        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.4.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
+        "note": "node tools/build-jiuling-builtin.mjs build --bundle <jiuling-link-0.4.4-rc.2.5.tgz>；zip 内 package.json 仅比 npm tarball 多 dsh.android.builtinId。",
         "abi": null
       }
     },
@@ -315,12 +315,12 @@
       "path": "app/src/main/assets/jiuling-link.manifest.json",
       "apkEntry": "assets/jiuling-link.manifest.json",
       "bytes": 12345,
-      "sha256": "79c2b664fef966f261f17c2ff56e7a81d684ea94a55e4f6849ed6d5eff1c034c",
+      "sha256": "add8ffb6d4b1033e902ac094ae9472446a50b65b55e493e778ffd185486fe9b2",
       "source": {
         "kind": "npm-tarball",
         "name": "jiuling-link",
-        "version": "0.4.4-rc.2.4",
-        "sha256": "442040f24eef4c808659bb7203bb5512609b80541a131ec3d74c11d3848cb3a3",
+        "version": "0.4.4-rc.2.5",
+        "sha256": "4c039f860870076bb39ba363b2c0e39fd35fe03cbba5c8f6af1eec72d870fc53",
         "bytes": 481439
       },
       "build": {
