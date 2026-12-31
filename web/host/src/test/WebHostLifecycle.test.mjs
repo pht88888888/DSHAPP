@@ -162,7 +162,7 @@ private class SystemFixture(val callbacks: WebHostCallbacks) {
 private class GeckoFixture(val callbacks: WebHostCallbacks) {
  val context = Any()
  val runtime = Runtime()
- ${fields(gecko, [...commonFields, 'geckoView', 'session', 'port', 'bridgeExtension', 'bridgeGateOpen', 'gatedUrl', 'pendingEvals', 'nextEvalId', 'pendingUntilReady'])}
+ ${fields(gecko, [...commonFields, 'geckoView', 'session', 'port', 'bridgeExtension', 'bridgeGateOpen', 'gatedUrl', 'bootGeneration', 'bootProbeSent', 'pendingEvals', 'nextEvalId', 'pendingUntilReady'])}
  var incomingDownload: IncomingDownload? = null
  val NATIVE_APP = "test"; val EXTENSION_LOCATION = "test"; val EXTENSION_ID = "test"
  val MAX_PENDING_UNTIL_READY = 256; val TOKEN_FOLLOW_JS = "test"; val TOKEN_FOLLOW_DELAY_MS = 2500L
@@ -277,10 +277,22 @@ fun main(args: Array<String>) {
   }
   "gecko-delayed-public" -> {
    val h = GeckoFixture(WebHostCallbacks(Recorder().bridge))
-   h.loadUrl("http://127.0.0.1/?token=test"); h.armTokenRedirectFollower(); val delayed = h.uiHandler.take()
+   h.loadUrl("http://127.0.0.1:39205/?token=test"); h.armTokenRedirectFollower(); val delayed = h.uiHandler.take()
    h.destroy(); delayed.run(); h.loadUrl("late"); h.reload(); h.evaluateJavascript("late", { error("late eval callback") })
    h.awaitFirstFrame { error("late frame") }; h.resetFirstFrame(); h.openBridgeGate(); h.pushSnapshot(); h.installBridgeExtension()
    check(h.session.urls.isEmpty() && h.pendingEvals.isEmpty() && h.pendingUntilReady.isEmpty() && h.uiHandler.size() == 0)
+  }
+  "gecko-boot-reload" -> {
+   val h = GeckoFixture(WebHostCallbacks(Recorder().bridge))
+   val url = "http://127.0.0.1:39205/?token=fixture"
+   h.loadUrl(url); h.reload(); check(h.session.urls.isEmpty())
+   h.openBridgeGate(); check(h.session.urls == listOf(url))
+   h.armTokenRedirectFollower(); val stale = h.uiHandler.take()
+   h.reload(); stale.run(); check(h.pendingEvals.isEmpty())
+   check(h.session.urls == listOf(url, url))
+   h.armTokenRedirectFollower(); h.uiHandler.drain(); check(h.pendingEvals.size == 1)
+   h.armTokenRedirectFollower(); h.uiHandler.drain(); check(h.pendingEvals.size == 1)
+   h.destroy()
   }
   "gecko-live" -> {
    val h = GeckoFixture(WebHostCallbacks(Recorder().bridge))
@@ -395,6 +407,7 @@ const scenarios = [
   ['gecko-replaced-port', 'Gecko 已替换端口的消息和断连不能作用于当前端口'],
   ['gecko-drained', 'Gecko 待发队列已经取出后遇销毁也停止继续发送'],
   ['gecko-delayed-public', 'Gecko 销毁后迟到 token 定时器及公开入口不触碰关闭 session'],
+  ['gecko-boot-reload', 'Gecko 重载通过扩展门，取消旧导航，且一轮启动只探测一次'],
   ['gecko-live', 'Gecko 正常安装/失败放行、标注响应与 ack、eval 返回保持可用'],
   ['renderer-exit', '双内核渲染进程退出后释放一次，拒绝复用且仅通知一次'],
   ['host-isolation', '销毁一个 Host 不清除其他 Host 的任务与标注缓存'],

@@ -83,6 +83,8 @@ class GeckoWebHost(
 
     /** 最近一次发起加载的 URL（见 [WebHost.currentUrl] 的语义说明）。 */
     private var lastLoadedUrl: String? = null
+    private var bootGeneration = 0L
+    private var bootProbeSent = false
 
     /** 是否已经提交过首帧（见 [awaitFirstFrame]）。 */
     private var painted = false
@@ -1067,12 +1069,14 @@ class GeckoWebHost(
         bridgeGateOpen = true
         val url = gatedUrl ?: return
         gatedUrl = null
-        Log.i(Log.TAG, "桥扩展已就绪，开始加载界面: $url")
+        Log.i(Log.TAG, "桥扩展已就绪，开始加载界面")
         session.loadUri(url)
     }
 
     override fun loadUrl(url: String) {
         if (destroyed) return
+        bootGeneration++
+        bootProbeSent = false
         lastLoadedUrl = url
         // ⚠️ 扩展没注册完就加载，content script 永远不会注入（见 bridgeGateOpen）。
         if (!bridgeGateOpen) {
@@ -1083,36 +1087,31 @@ class GeckoWebHost(
     }
 
     /**
-     * 让页面自己完成「`?token=` → cookie」这一步（GeckoView 不跟随引擎那个 303）。
-     *
-     * ## 为什么需要它（真机实测）
-     *
-     * 引擎打印的 URL 带一次性 token（`http://127.0.0.1:<port>/?token=…`），它对主文档
-     * 回 **303 See Other + `Location: ./` + `Set-Cookie`**，靠这次跳转把 token 换成
-     * cookie，之后才是真正的首页请求。
-     *
-     * 系统 WebView 和系统浏览器都会跟随这个 303（**同一个 URL 在华为浏览器里能正常
-     * 渲染 GUI**），但 **GeckoView 不会**：logcat 里 `onLoadRequest` 只出现一次
-     * （带 token 那一次），紧接着 `onPageStop success=true` —— 页面就**停在 303 的
-     * 空响应上**。页面世界实测：`documentURI` 仍是带 token 的地址、`#root` 不存在、
-     * `document.scripts` 为空 ⇒ 永久白屏，且没有任何 JS 错误可查。
-     *
-     * ## 修法
-     *
-     * 不改引擎：在页面世界 `fetch` 一次带 token 的地址 —— fetch 会跟随 303 并把
-     * `Set-Cookie` 落进 cookie jar，随后 `location.replace('./')` 就能拿到真正的首页。
-     *
-     * ⚠️ 必须在**页面世界**跑（走桥的 eval）：宿主既读不到 cookie，也发不出同源请求。
-     * ⚠️ 桥握手可能晚于 `onPageStop`（实测 0.35s 就 stop 了），所以先等再注入。
-     * ⚠️ 只对「地址里还带 token」的页面动手；正常渲染后（`#root` 已出现）脚本自己退出。
+     * Gecko 可以在启动地址上停住，也可能已完成 303、却把裸首页的 forbidden 当成成功文档。
+     * 后者已无查询参数。只把引擎实际端口交给页面校验，绝不把启动凭据再次注入文档。
+     * 每次宿主导航只有一次恢复机会；同一轮的后续 onPageStop 不能触发循环。
      */
     private fun armTokenRedirectFollower() {
-        if (destroyed) return
-        if (!lastLoadedUrl.orEmpty().contains("token=")) return
+        if (destroyed || bootProbeSent) return
+        val url = lastLoadedUrl ?: return
+        val port = Regex("http://127[.]0[.]0[.]1:([0-9]{1,5})/[?]token=.+")
+            .matchEntire(url)?.groupValues?.get(1)?.toIntOrNull() ?: return
+        if (port !in 1..65535) return
+        val generation = bootGeneration
         uiHandler.postDelayed({
-            if (destroyed) return@postDelayed
-            evaluateJavascript(TOKEN_FOLLOW_JS) { r ->
-                Log.i(Log.TAG, "[nav] token 跟随脚本已注入: $r")
+            if (destroyed || generation != bootGeneration || bootProbeSent) return@postDelayed
+            bootProbeSent = true
+            val script = TOKEN_FOLLOW_JS.replace("__ENGINE_ORIGIN__", "http://127.0.0.1:$port")
+            evaluateJavascript(script) { result ->
+                if (!destroyed && generation == bootGeneration) {
+                    val state = when (result) {
+                        "\"rendered\"" -> "rendered"
+                        "\"probe-index\"" -> "probe-index"
+                        "\"probe-entry\"" -> "probe-entry"
+                        else -> "skipped"
+                    }
+                    Log.i(Log.TAG, "[GeckoBoot] $state")
+                }
             }
         }, TOKEN_FOLLOW_DELAY_MS)
     }
@@ -1131,10 +1130,10 @@ class GeckoWebHost(
             Log.w(Log.TAG, "内容进程已死但没有可用的 URL，无法重载")
             return
         }
-        Log.i(Log.TAG, "重载界面: $url")
+        Log.i(Log.TAG, "重载界面（Gecko）")
         painted = false
         pendingPaintAction = null
-        session.loadUri(url)
+        loadUrl(url)
     }
 
     /**
@@ -1240,32 +1239,33 @@ class GeckoWebHost(
          */
         private const val MAX_DOWNLOAD_BYTES = 32L * 1024 * 1024
 
-        /** 注入 token 跟随脚本前的等待（ms）：等桥扩展握手完成。 */
-        const val TOKEN_FOLLOW_DELAY_MS = 2500L
+        // 给新文档的扩展端口留出握手时间；尚未连接时 postToExtension 会排队。
+        const val TOKEN_FOLLOW_DELAY_MS = 600L
 
-        /**
-         * 页面世界的 token 跟随脚本，见 [armTokenRedirectFollower]。
-         *
-         * ⚠️ 整段包 try/catch：这段跑的时机很早（页面刚 stop），任何异常都不该让
-         *   `evaluateJavascript` 拿到 `null` 而无从判断。
-         */
+        // 仅在真实入口异常时做一次同源请求。HTTP 拒绝、错误文档和过期结果均不得触发跳转。
         val TOKEN_FOLLOW_JS = """
             (function () {
-              try {
-                if (location.search.indexOf('token=') < 0) return 'skip-no-token';
-                if (document.getElementById('root')) return 'skip-rendered';
-                var tries = 0;
-                var timer = setInterval(function () {
-                  tries += 1;
-                  if (document.getElementById('root')) { clearInterval(timer); return; }
-                  if (tries > 24) { clearInterval(timer); return; }
-                  if (tries % 2 !== 0) { return; }
-                  fetch(location.href, { credentials: 'same-origin' })
-                    .then(function () { location.replace('./'); })
-                    .catch(function () {});
-                }, 800);
-                return 'armed';
-              } catch (e) { return 'err:' + (e && e.message); }
+              const origin = '__ENGINE_ORIGIN__';
+              const start = location.href;
+              const url = new URL(start);
+              if (window !== window.top || url.origin !== origin || url.pathname !== '/' ||
+                  url.username || url.password || url.hash) return 'skip';
+              if (document.getElementById('root')) return 'rendered';
+              const entry = !!url.searchParams.get('token') && url.searchParams.size === 1;
+              const text = document.body?.textContent.trim();
+              if (entry ? text !== '' && text !== 'forbidden' : url.search || text !== 'forbidden') return 'skip';
+              const home = origin + '/';
+              fetch(entry ? start : home, {
+                mode: 'same-origin', credentials: 'same-origin', cache: 'no-store',
+                referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(5000)
+              }).then(async response => {
+                if (!response.ok || response.url !== home ||
+                    response.headers.get('content-type')?.split(';')[0].trim() !== 'text/html') return;
+                const html = await response.text();
+                if (!html.includes('<div id="root"') || !html.includes('<script type="module"')) return;
+                if (location.href === start && !document.getElementById('root')) location.replace(home);
+              }).catch(() => {});
+              return entry ? 'probe-entry' : 'probe-index';
             })()
         """.trimIndent()
 

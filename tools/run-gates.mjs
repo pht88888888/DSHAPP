@@ -199,6 +199,7 @@ export function runGates(options) {
         'app/src/test/BackupSafety.test.mjs',
         'runtime/termux/src/main/java/com/dsh/android/termux/TermuxBootstrap.test.mjs',
         'web/host/src/test/WebHostLifecycle.test.mjs',
+        'web/host/src/test/GeckoBoot.test.mjs',
         'web/host/src/test/GeckoPermissions.test.mjs',
         'app/src/test/RepairFileBroker.test.mjs',
         'app/src/test/AndroidRepairFileIo.test.mjs',
