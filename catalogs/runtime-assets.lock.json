@@ -42,8 +42,8 @@
       "id": "engine",
       "path": "app/src/main/assets/engine.bin",
       "apkEntry": "assets/engine.bin",
-      "bytes": 63836564,
-      "sha256": "1b8100b3a3c5fa019511b02d1e053261fadeb8973c95ce92c5f94af93e3e1a44",
+      "bytes": 63838528,
+      "sha256": "0ab1ce23b1b283667ad2d36a3552116c402fbfc4102458ce4b4de13b8edc4e40",
       "source": {
         "location": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.4.0-rc.2.tgz",
         "version": "0.4.0-rc.2",
@@ -52,7 +52,7 @@
       },
       "build": {
         "status": "external-recipe",
-        "note": "DSH 0.4.0-rc.2 trimmed Android archive with Jiuling native-shell overlays. Base 859685380813b0567d29f93c5b4a820d09f520d5f2d5df1b40776b251d50e332; replaced session controller and chat modules with output of jiuling-link 62403326436e0916ac34c72554d49347202a210f (remote session.events, visible retry and bounded external image reads); external staging retained.",
+        "note": "DSH 0.4.0-rc.2 local 126 regression only; original engine 1b8100b3a3c5fa019511b02d1e053261fadeb8973c95ce92c5f94af93e3e1a44; Jiuling native overlay b8106c6b9b481e90f6c07e901a3b4183f5822d42; unchanged released plugin.",
         "abi": null
       }
     },
@@ -258,8 +258,8 @@
       "id": "webview-compat",
       "path": "app/src/main/assets/webview-compat.zip",
       "apkEntry": "assets/webview-compat.zip",
-      "bytes": 9379625,
-      "sha256": "b89d7c5d3ba553522e1da8ca3a5bdd80832179a8ae7439567949794774744928",
+      "bytes": 9379853,
+      "sha256": "fb755d2285bdc21037981eecac607ba752ec5786c6c1608ea3b201ec4efe30d9",
       "source": {
         "location": "tools/build-webview-compat.mjs",
         "version": null,
@@ -268,7 +268,7 @@
       },
       "build": {
         "status": "source-recipe",
-        "note": "DSH 0.4.0-rc.2 WebView compatibility overlay (compat v67), regenerated from the locked engine including the remote history and image fixes.",
+        "note": "Chrome 73, compat v67 regenerated for local 126 test engine; released plugin unchanged.",
         "abi": null
       }
     },
